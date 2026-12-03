@@ -29,9 +29,6 @@ npm test          # 123 tests
 npm run demo      # full recall in the terminal
 ```
 
-> [!NOTE]
-> Until [PR #3](https://github.com/Nishit24113/recallmesh/pull/3) is merged, clone with `--branch completion-ui`.
-
 **Run the dashboard locally.** Use four terminals:
 
 ```bash

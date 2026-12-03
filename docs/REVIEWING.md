@@ -1,18 +1,18 @@
 # Reviewer guide
 
-Use this guide to review [PR #3](https://github.com/Nishit24113/recallmesh/pull/3), reproduce the software, or inspect the existing Amoy evidence. **Local tests and read-only public review need no wallet, faucet funds or private operator keys.**
+Use this guide to check the project, reproduce the software, or inspect the existing Amoy evidence. **Local tests and read-only public review need no wallet, faucet funds or private operator keys.**
 
-## Get the correct checkout
+## Get the code
 
-Before PR #3 merges, use its branch in a fresh directory:
+Clone `main` into a fresh directory and record the commit you check:
 
 ```bash
-git clone --branch completion-ui https://github.com/Nishit24113/recallmesh.git recallmesh-review
+git clone https://github.com/Nishit24113/recallmesh.git recallmesh-review
 cd recallmesh-review
 git rev-parse HEAD
 ```
 
-Alternatively, from a normal clone, run `git fetch origin pull/3/head:review-pr-3` and `git switch review-pr-3`. With the optional GitHub CLI, `gh pr checkout 3` also works. After merge, a normal default-branch clone includes the changes. Do not switch or overwrite an existing checkout with unsaved work.
+Do not switch or overwrite an existing checkout with unsaved work.
 
 ## 1. Check the code without running services
 
