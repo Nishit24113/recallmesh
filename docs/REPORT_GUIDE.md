@@ -16,7 +16,7 @@ State the reviewed commit, access date, dependency lockfiles and actual runtime.
 
 | Report section | Primary repository material | What to extract |
 |---|---|---|
-| Abstract / problem | [README abstract](../README.md#abstract), [architecture](architecture.md) | Declared provenance linked to collateral, freezes and settlement; prototype scope |
+| Abstract / problem | [README overview](../README.md), [architecture](architecture.md) | Declared provenance linked to collateral, freezes and settlement; prototype scope |
 | Related work | [Selected prior approaches](prior_art.md) and their original references | Similar building blocks, differences and limits; no unsupported world-first claim |
 | Design and implementation | [Contracts](../contracts), [architecture](architecture.md), [oracle](../offchain/oracle.js), [storage](../offchain/ipfs.js) | Roles, data flow, CID-bound signatures, inherited freezes and trust boundaries |
 | Data / scenarios | [Seed definition](../scripts/seed.js), [public evaluation](../scripts/evaluate-amoy.js), [exact synthetic inputs](data/README.md) | Four synthetic actors, eight lots, declared parent links, two staged eager recalls |
@@ -73,6 +73,6 @@ See [public transaction links, full CIDs and screenshots](evaluation.md). The fo
 
 ## Citation and team review
 
-Use the [software citation](../README.md#citation-and-team), adding the reviewed commit and date. Cite the original related-work papers/documentation, not only this repository's comparison table. For standards, use [ERC-1155](https://eips.ethereum.org/EIPS/eip-1155) and [EIP-712](https://eips.ethereum.org/EIPS/eip-712).
+Cite the repository (https://github.com/Nishit24113/recallmesh) with the reviewed commit and date; the team is listed in the [README](../README.md#team). Cite the original related-work papers/documentation, not only this repository's comparison table. For standards, use [ERC-1155](https://eips.ethereum.org/EIPS/eip-1155) and [EIP-712](https://eips.ethereum.org/EIPS/eip-712).
 
 Before submission, have the team confirm the abstract, evidence tables, original references, limitations and individual contributions. Existing commits are authorship evidence, not a complete measure of everyone's contribution. Do not invent missing roles, deadlines, datasets, metrics or a published paper.

@@ -4,7 +4,7 @@ Use Node.js 22 LTS. All commands below run from the repository root. Local and A
 
 ## Local development
 
-For PR review, start with the [reviewer guide](REVIEWING.md); no operator keys or faucet funds are needed. For your own local stack, follow the [README getting-started section](../README.md#getting-started). The chain, oracle and Vite server run in separate terminals. Deployment writes `deployments/localhost.json` and `ui/src/deployments.json`; seeding submits real transactions with synthetic data.
+For PR review, start with the [reviewer guide](REVIEWING.md); no operator keys or faucet funds are needed. For your own local stack, follow the [README quick start](../README.md#quick-start). The chain, oracle and Vite server run in separate terminals. Deployment writes `deployments/localhost.json` and `ui/src/deployments.json`; seeding submits real transactions with synthetic data.
 
 Default ports are RPC **8545**, oracle **8787**, UI **5173**. If the oracle port is occupied, set both ends consistently:
 
