@@ -19,7 +19,7 @@ State the reviewed commit, access date, dependency lockfiles and actual runtime.
 | Abstract / problem | [README abstract](../README.md#abstract), [architecture](architecture.md) | Declared provenance linked to collateral, freezes and settlement; prototype scope |
 | Related work | [Selected prior approaches](prior_art.md) and their original references | Similar building blocks, differences and limits; no unsupported world-first claim |
 | Design and implementation | [Contracts](../contracts), [architecture](architecture.md), [oracle](../offchain/oracle.js), [storage](../offchain/ipfs.js) | Roles, data flow, CID-bound signatures, inherited freezes and trust boundaries |
-| Data / scenarios | [Seed definition](../scripts/seed.js), [public evaluation](../scripts/evaluate-amoy.js) | Four synthetic actors, eight lots, declared parent links, two staged eager recalls |
+| Data / scenarios | [Seed definition](../scripts/seed.js), [public evaluation](../scripts/evaluate-amoy.js), [exact synthetic inputs](data/README.md) | Four synthetic actors, eight lots, declared parent links, two staged eager recalls |
 | Analytical model | [Bond sizing](bond_sizing.md) | Assumptions, deterrence/coverage/capital-cost equations, illustrative inputs |
 | Local experiments | [Eager results](benchmark_results.md), [Merkle results](merkle_results.md), [retained trace](../bench/results/merkle.json) | Fixture, gas units, compiler/fork, source hashes, denominators and limitations |
 | Public deployment | [Deployment journal](../deployments/amoy.json), [evaluation journal](../deployments/amoy-evaluation.json) | Addresses, successful transaction hashes, gas, fees and outcomes |
@@ -48,7 +48,7 @@ The six rejected tampered-CID / frozen-transfer / frozen-parent checks in the pu
 - **Local 84-descendant comparison:** eager initiation + settlement 7,460,323 gas; Merkle initiation 358,778; Merkle initiation + all claims 9,448,240; including optional explicit quarantine writes 16,473,408.
 - **Interpretation:** Merkle reduced initiation work, but **did not reduce aggregate gas** in this fixture. Ancestry and holder enumeration still have costs.
 
-See [public transaction links, full CIDs and screenshots](evaluation.md). Historical recipient-balance queries were unavailable on the selected RPC: do not label those deltas verified. Successful receipts, decoded payout events, empty escrow and current collateral accounting are separate recorded evidence.
+See [public transaction links, full CIDs and screenshots](evaluation.md). The four [synthetic input copies and offline hash check](data/README.md) make the recorded content inspectable without an oracle or pinning account; they are not independent IPFS retrieval evidence. Historical recipient-balance queries were unavailable on the selected RPC: do not label those deltas verified. Successful receipts, decoded payout events, empty escrow and current collateral accounting are separate recorded evidence.
 
 ## Report-safe wording
 

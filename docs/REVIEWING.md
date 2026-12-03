@@ -56,6 +56,8 @@ These are public testnet records; no MetaMask connection or token is needed:
 - [Final RPC/browser verification](../deployments/amoy-verification.json).
 - [Payout transaction](https://amoy.polygonscan.com/tx/0xa5841e07384651e0ce7c9483510be1ad8ae65f77ef5fee86f85c0f34bcc59173) and [free-bond refund transaction](https://amoy.polygonscan.com/tx/0x2acbe54b620e4c9be4ae2771bcecc19ddbf02b60c579e48983b1cf899c5fb413).
 
+Inspect the four [byte-exact synthetic input snapshots](data/README.md) and run their offline CID check if you want to verify certificate/evidence content without the owner's oracle. These repository copies do not prove public IPFS retrieval.
+
 Check network **80002**, transaction success, contract addresses, gas/fees and decoded events against the journals. Explorer source verification is not claimed. Recorded `eth_call` rejections are simulations, not failed mined transactions.
 
 ### Optional read-only Amoy UI

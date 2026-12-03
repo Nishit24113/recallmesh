@@ -167,6 +167,8 @@ docs/               architecture, results, economics, review and report guides
 | Local experiments | [Eager results](docs/benchmark_results.md), [Merkle results](docs/merkle_results.md), [benchmark commands](bench/README.md) |
 | Reproduction and claims checklist | [Reviewer guide](docs/REVIEWING.md), [report-writing guide](docs/REPORT_GUIDE.md) |
 
+The [byte-exact synthetic input snapshots](docs/data/README.md) let reviewers inspect all four Amoy certificate/evidence objects and verify their CIDs offline, without the owner's oracle or keys. This is content-binding evidence, not proof of public IPFS availability.
+
 The final report is **not yet a consolidated paper**. Cite a commit SHA, state the environment and distinguish measured results from design goals. The comparison investigates a combination of mechanisms; it is not proof that no prior system combines them.
 
 ## Limitations

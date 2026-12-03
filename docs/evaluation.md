@@ -42,7 +42,7 @@ Both recalls are Finalized with zero escrow. L1/L7 remain Recalled, their descen
 | L7 certificate | `bafkreidjztp4ijspfvcfjx7pntixpzkrzbgaubi3cyg3gj7vyca7up7y7m` |
 | L7 dispute evidence | `bafkreicxcfv4ki2ymcmlklpj2cvnllpcnq5wtdmb7rck3jtyexojxlfbt4` |
 
-All four artifact byte strings matched their CIDs and their recursive Kubo pins were confirmed. This does **not** establish independent public retrieval. Historical recipient-balance queries were unavailable on the selected RPC; payout evidence instead includes successful receipts, decoded payment events, empty escrow and collateral-balance accounting.
+All four artifact byte strings matched their CIDs and their recursive Kubo pins were confirmed. [Byte-exact repository copies and an offline CID check](data/README.md) are available for reviewers; copying these objects into Git does not establish independent public IPFS retrieval. Historical recipient-balance queries were unavailable on the selected RPC; payout evidence instead includes successful receipts, decoded payment events, empty escrow and collateral-balance accounting.
 
 The initial seed created all eight lots but exhausted the processing wallet's gas before the final two custody transfers. A separately approved rebalance and transfer-only recovery completed custody without recreating lots or stakes ([recovery journal](../deployments/amoy-seed-recovery.json)). This demonstrates why local gas rehearsals and initial actor funding are not guarantees of sufficient public-chain gas.
 
