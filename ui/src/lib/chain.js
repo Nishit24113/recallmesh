@@ -9,7 +9,9 @@ export const DEPLOY_BLOCK = Number(deployments.deployBlock || 0);
 // Read straight from the node: MetaMask caches eth_getLogs/latest block on local chains.
 // cacheTimeout -1: ethers otherwise reuses identical call results (incl. the block number)
 // for a short window, so a refresh right after a tx could miss that tx's events.
-export const reader = new ethers.JsonRpcProvider(deployments.rpcUrl, undefined, { staticNetwork: true, cacheTimeout: -1 });
+const rpcRequest = new ethers.FetchRequest(deployments.rpcUrl);
+rpcRequest.timeout = 15_000;
+export const reader = new ethers.JsonRpcProvider(rpcRequest, Number(deployments.chainId), { staticNetwork: true, cacheTimeout: -1 });
 
 export const fmt = (wei, dp = 4) => {
   const n = Number(ethers.formatEther(wei ?? 0n));

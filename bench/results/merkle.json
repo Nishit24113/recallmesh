@@ -1,0 +1,1377 @@
+{
+  "metadata": {
+    "generatedAt": "2026-11-30T23:23:55.283Z",
+    "node": "v25.2.1",
+    "hardhat": "2.29.1",
+    "ethers": "6.17.0",
+    "compiler": "0.8.24+commit.e11b9ed9",
+    "optimizer": {
+      "enabled": true,
+      "runs": 200
+    },
+    "evmVersion": "cancun",
+    "hardfork": "osaka",
+    "network": "hardhat",
+    "chainId": "31337",
+    "blockGasLimit": "60000000",
+    "maxNodes": 4096,
+    "sourceHashes": {
+      "contracts/interfaces/IActorRegistry.sol": "8f803c89cb2b0f10205e0594bf9f5016a112a82ddeca582c9a08f6db07d91b10",
+      "contracts/interfaces/IDisputeModule.sol": "72002f7b18380794797e665a7aba6ffede999305402b4d119a85c09b91896dee",
+      "contracts/interfaces/ILiabilityBond.sol": "f783bab3e242d45d830dd4be9ab72e28890bd8a522a992a1bcc206b3db434692",
+      "contracts/interfaces/ILotRegistry.sol": "23c6c34b76fb4963fd77698e512bffd4d147add8c7819de3730eddc8a071500e",
+      "contracts/interfaces/IRecallEngine.sol": "c3697dd6dd6896a2d69db8752cb28bdec6a18ca7272e9055617499f7b30c5d78",
+      "contracts/interfaces/Types.sol": "05345c986e106e4b77d2ac2f8e4783eb2fcdab4fe20a146264ac2a545f023f9c",
+      "contracts/LotRegistry.sol": "9c590847644d32ead42e117d288e5557030735ddf82c4554acbfce229eb1a316",
+      "contracts/RecallEngine.sol": "380312e129882109224e0e3d969117e1d67b4c274c858756d701a6eb2758d03a"
+    }
+  },
+  "fanout": 4,
+  "depth": 3,
+  "descendants": 84,
+  "payoutEntries": 84,
+  "distinctHolders": 1,
+  "eager": {
+    "initiationGas": "3660343",
+    "finalizeGas": "3799980",
+    "totalGas": "7460323"
+  },
+  "merkle": {
+    "initiationGas": "358778",
+    "quarantineTotalGas": "7025168",
+    "claimTotalGas": "9089462",
+    "settlementTotalGas": "9448240",
+    "withExplicitQuarantineTotalGas": "16473408",
+    "slashedWei": "10000000000000000",
+    "paidWei": "10000000000000000",
+    "escrowWei": "0",
+    "finalState": 3,
+    "finalClaimDustWei": "4",
+    "quarantines": [
+      {
+        "lotId": 2,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 3,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 4,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 5,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 6,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 7,
+        "proofLength": 7,
+        "gasUsed": "84079"
+      },
+      {
+        "lotId": 8,
+        "proofLength": 6,
+        "gasUsed": "83228"
+      },
+      {
+        "lotId": 9,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      },
+      {
+        "lotId": 10,
+        "proofLength": 7,
+        "gasUsed": "84079"
+      },
+      {
+        "lotId": 11,
+        "proofLength": 6,
+        "gasUsed": "83228"
+      },
+      {
+        "lotId": 12,
+        "proofLength": 7,
+        "gasUsed": "84031"
+      },
+      {
+        "lotId": 13,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 14,
+        "proofLength": 7,
+        "gasUsed": "84055"
+      },
+      {
+        "lotId": 15,
+        "proofLength": 6,
+        "gasUsed": "83300"
+      },
+      {
+        "lotId": 16,
+        "proofLength": 6,
+        "gasUsed": "83288"
+      },
+      {
+        "lotId": 17,
+        "proofLength": 7,
+        "gasUsed": "84055"
+      },
+      {
+        "lotId": 18,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 19,
+        "proofLength": 6,
+        "gasUsed": "83324"
+      },
+      {
+        "lotId": 20,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 21,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 22,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 23,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 24,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 25,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 26,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 27,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 28,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 29,
+        "proofLength": 7,
+        "gasUsed": "84031"
+      },
+      {
+        "lotId": 30,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      },
+      {
+        "lotId": 31,
+        "proofLength": 6,
+        "gasUsed": "83204"
+      },
+      {
+        "lotId": 32,
+        "proofLength": 7,
+        "gasUsed": "83995"
+      },
+      {
+        "lotId": 33,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 34,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 35,
+        "proofLength": 6,
+        "gasUsed": "83228"
+      },
+      {
+        "lotId": 36,
+        "proofLength": 6,
+        "gasUsed": "83288"
+      },
+      {
+        "lotId": 37,
+        "proofLength": 7,
+        "gasUsed": "83995"
+      },
+      {
+        "lotId": 38,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 39,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 40,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 41,
+        "proofLength": 6,
+        "gasUsed": "83288"
+      },
+      {
+        "lotId": 42,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 43,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 44,
+        "proofLength": 7,
+        "gasUsed": "84031"
+      },
+      {
+        "lotId": 45,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 46,
+        "proofLength": 7,
+        "gasUsed": "84103"
+      },
+      {
+        "lotId": 47,
+        "proofLength": 7,
+        "gasUsed": "83995"
+      },
+      {
+        "lotId": 48,
+        "proofLength": 6,
+        "gasUsed": "83216"
+      },
+      {
+        "lotId": 49,
+        "proofLength": 6,
+        "gasUsed": "83300"
+      },
+      {
+        "lotId": 50,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      },
+      {
+        "lotId": 51,
+        "proofLength": 6,
+        "gasUsed": "83300"
+      },
+      {
+        "lotId": 52,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 53,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 54,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 55,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 56,
+        "proofLength": 7,
+        "gasUsed": "83971"
+      },
+      {
+        "lotId": 57,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 58,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      },
+      {
+        "lotId": 59,
+        "proofLength": 6,
+        "gasUsed": "83264"
+      },
+      {
+        "lotId": 60,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 61,
+        "proofLength": 6,
+        "gasUsed": "83276"
+      },
+      {
+        "lotId": 62,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      },
+      {
+        "lotId": 63,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 64,
+        "proofLength": 6,
+        "gasUsed": "83228"
+      },
+      {
+        "lotId": 65,
+        "proofLength": 7,
+        "gasUsed": "84079"
+      },
+      {
+        "lotId": 66,
+        "proofLength": 7,
+        "gasUsed": "84091"
+      },
+      {
+        "lotId": 67,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 68,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 69,
+        "proofLength": 6,
+        "gasUsed": "83300"
+      },
+      {
+        "lotId": 70,
+        "proofLength": 6,
+        "gasUsed": "83228"
+      },
+      {
+        "lotId": 71,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 72,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 73,
+        "proofLength": 7,
+        "gasUsed": "83995"
+      },
+      {
+        "lotId": 74,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 75,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 76,
+        "proofLength": 7,
+        "gasUsed": "84043"
+      },
+      {
+        "lotId": 77,
+        "proofLength": 6,
+        "gasUsed": "83240"
+      },
+      {
+        "lotId": 78,
+        "proofLength": 7,
+        "gasUsed": "84067"
+      },
+      {
+        "lotId": 79,
+        "proofLength": 6,
+        "gasUsed": "83288"
+      },
+      {
+        "lotId": 80,
+        "proofLength": 6,
+        "gasUsed": "83324"
+      },
+      {
+        "lotId": 81,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 82,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 83,
+        "proofLength": 7,
+        "gasUsed": "84019"
+      },
+      {
+        "lotId": 84,
+        "proofLength": 7,
+        "gasUsed": "84055"
+      },
+      {
+        "lotId": 85,
+        "proofLength": 6,
+        "gasUsed": "83252"
+      }
+    ],
+    "claims": [
+      {
+        "lotId": 2,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "125473",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 3,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 4,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108349",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 5,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 6,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 7,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 8,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107702",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 9,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108349",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 10,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108421",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 11,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 12,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 13,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107606",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 14,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 15,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108313",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 16,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107714",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 17,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108421",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 18,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108337",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 19,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107678",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 20,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107606",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 21,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 22,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 23,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 24,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 25,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 26,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 27,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 28,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108373",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 29,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 30,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107690",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 31,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 32,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 33,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107606",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 34,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108409",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 35,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 36,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 37,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 38,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107618",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 39,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108421",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 40,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108445",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 41,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 42,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107594",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 43,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107678",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 44,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 45,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 46,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 47,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 48,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 49,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108349",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 50,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107582",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 51,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108373",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 52,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 53,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 54,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 55,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108445",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 56,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 57,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 58,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107606",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 59,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107618",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 60,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107594",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 61,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 62,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 63,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107678",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 64,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107690",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 65,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 66,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108349",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 67,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 68,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 69,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107678",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 70,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108385",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 71,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108421",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 72,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 73,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107690",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 74,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107666",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 75,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 76,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107642",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 77,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108409",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 78,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108373",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 79,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108409",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 80,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107654",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 81,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108361",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 82,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 6,
+        "gasUsed": "107630",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 83,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108397",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 84,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108421",
+        "paidWei": "119047619047619",
+        "finalizes": false
+      },
+      {
+        "lotId": 85,
+        "holder": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+        "weight": "1",
+        "proofLength": 7,
+        "gasUsed": "108859",
+        "paidWei": "119047619047623",
+        "finalizes": true
+      }
+    ],
+    "beforeRecall": [
+      {
+        "depth": 1,
+        "lotId": 2,
+        "transferEstimateGas": "134214",
+        "childCreationEstimateGas": "427800"
+      },
+      {
+        "depth": 2,
+        "lotId": 6,
+        "transferEstimateGas": "141483",
+        "childCreationEstimateGas": "436935"
+      },
+      {
+        "depth": 3,
+        "lotId": 22,
+        "transferEstimateGas": "149376",
+        "childCreationEstimateGas": "463400"
+      }
+    ],
+    "afterRecall": [
+      {
+        "depth": 1,
+        "lotId": 2,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "42689",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "50033",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      },
+      {
+        "depth": 2,
+        "lotId": 6,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "50199",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "57543",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      },
+      {
+        "depth": 3,
+        "lotId": 22,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "57824",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "65168",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      }
+    ]
+  },
+  "inheritedFreezeDepthProbe": {
+    "fanout": 1,
+    "descendants": 20,
+    "initiationGas": "358766",
+    "beforeRecall": [
+      {
+        "depth": 1,
+        "lotId": 2,
+        "transferEstimateGas": "134214",
+        "childCreationEstimateGas": "427800"
+      },
+      {
+        "depth": 5,
+        "lotId": 6,
+        "transferEstimateGas": "164894",
+        "childCreationEstimateGas": "465720"
+      },
+      {
+        "depth": 10,
+        "lotId": 11,
+        "transferEstimateGas": "208099",
+        "childCreationEstimateGas": "521622"
+      },
+      {
+        "depth": 20,
+        "lotId": 21,
+        "transferEstimateGas": "301427",
+        "childCreationEstimateGas": "667206"
+      }
+    ],
+    "afterRecall": [
+      {
+        "depth": 1,
+        "lotId": 2,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "42689",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "50033",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      },
+      {
+        "depth": 5,
+        "lotId": 6,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "73419",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "80763",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      },
+      {
+        "depth": 10,
+        "lotId": 11,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "116081",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "123425",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      },
+      {
+        "depth": 20,
+        "lotId": 21,
+        "effectiveStatus": 1,
+        "transfer": {
+          "gasUsed": "209741",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'lot frozen'"
+        },
+        "childCreation": {
+          "gasUsed": "217085",
+          "cause": "VM Exception while processing transaction: reverted with reason string 'parent frozen'"
+        }
+      }
+    ]
+  }
+}

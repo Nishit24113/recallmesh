@@ -1,0 +1,52 @@
+{
+  "chainId": 80002,
+  "evaluationReceiptsVerified": 8,
+  "gasUsed": "1924938",
+  "evaluationFeePOL": "0.1924938",
+  "payoutTotalPOL": "0.01",
+  "recipientBalanceChecks": [
+    {
+      "address": "0x73aCD033990c7624c0f493Be6838328250653737",
+      "paidWei": "5416666666666666",
+      "historicalBalanceDeltaVerified": false,
+      "note": "Historical RPC read unavailable"
+    },
+    {
+      "address": "0x799729f08eE7213fa13197A9BD8516da4B0FBaFd",
+      "paidWei": "2083333333333333",
+      "historicalBalanceDeltaVerified": false,
+      "note": "Historical RPC read unavailable"
+    },
+    {
+      "address": "0x9E4D0679348f27fEf91dBDda9114E653B0c04676",
+      "paidWei": "2500000000000001",
+      "historicalBalanceDeltaVerified": false,
+      "note": "Historical RPC read unavailable"
+    }
+  ],
+  "refundFreeBondPOL": "0.0125",
+  "collateralBalanceAccounted": true,
+  "statuses": [
+    2,
+    0,
+    1,
+    1,
+    1,
+    1,
+    2,
+    1
+  ],
+  "certificateAndEvidenceCIDBytesVerified": true,
+  "recursivePinsConfirmed": true,
+  "independentPublicGatewayVerified": false,
+  "browserVerified": {
+    "chainId": 80002,
+    "lots": 8,
+    "recalls": 2,
+    "desktop": "1440x1100",
+    "phone": "390x844",
+    "horizontalOverflow": 0,
+    "pageErrors": 0,
+    "transactionsSentByBrowser": 0
+  }
+}

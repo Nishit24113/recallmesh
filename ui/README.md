@@ -1,39 +1,23 @@
 # RecallMesh UI
 
-React + Ethers.js + React Flow frontend for RecallMesh. All state is read from the chain: the
-provenance graph comes from `LotRegistry`, lot names come from each lot's IPFS metadata, and the
-settlement ledger is rebuilt from contract events. Nothing is hardcoded.
+React + Vite + ethers + React Flow. The dashboard reads lots, custody, collateral, recalls and event receipts from the configured contracts. Products and lab observations are synthetic or user-supplied; graph colors replay propagation while status labels retain the loaded contract state.
 
-## Panels
+## Develop
 
-- **Left: setup.** Register actors (admin), stake or withdraw bond, create lots (metadata goes to
-  IPFS via the oracle service; the form shows how much bond the lot will lock), move custody.
-- **Centre: provenance graph.** Laid out by DAG depth and coloured by status (green active, amber
-  quarantined, red recalled; roots are outlined). A recall replays as a wave, layer by layer from
-  the root.
-- **Centre: settlement ledger.** A live table of stakes, locks, slashes, refunds, payouts,
-  challenges and rulings, with explorer links on Amoy.
-- **Right: lab result → recall.** Pick a lot, a test and pass/fail, then choose Eager or Merkle
-  mode. The oracle publishes the certificate and signs the recall, and your wallet submits it.
-  Merkle quarantine proofs are relayed by the oracle.
-- **Right: dispute & settlement.** The accused can challenge (evidence goes to IPFS). The arbiter
-  can uphold or overturn. On a local chain there is a "Skip challenge window" button. Then
-  finalize (eager payout or refund), or claim / relay all claims (Merkle).
-
-## Run it
-
-From the repo root (see the main README for details):
+Use Node.js 22 LTS. From the repository root:
 
 ```bash
-npx hardhat node
-npm run deploy:local && npm run seed:local
-npm run oracle
-cd ui && npm install && npm run dev
+npm --prefix ui ci
+npm --prefix ui run dev -- --host 127.0.0.1 --port 5173 --strictPort
+npm --prefix ui run build
 ```
 
-Connect MetaMask to `http://127.0.0.1:8545` (chain id `31337`) and import Hardhat account #0
-(admin and arbiter), or #3 to act as the farm.
+The UI also needs a deployed chain, seeded lots and a running oracle. Follow the [local quickstart](../README.md#run-locally) or [Amoy deployment guide](../docs/deployment.md).
 
-`src/deployments.json` is written by `scripts/deploy.js`. It holds the contract addresses, RPC,
-explorer, oracle URL and deploy block. A credited payout (one whose transfer was rejected) shows
-as a "Withdraw … credited" button in the top bar.
+`scripts/deploy.js` writes `src/deployments.json`. It contains public addresses, RPC/explorer URLs and deployment evidence—not private keys. Redeploying or changing this file switches the UI's chain; reconnect the wallet to the same network.
+
+Expand **inspect data source** for contract addresses, last-refresh block, storage mode and the password field for the oracle submission token. The token stays in memory, clears on reload, and is sent only on mutating oracle requests. Never put API tokens or wallet keys in bundled `VITE_*` variables. Connect MetaMask for stakeholder transactions; a disconnected wallet does not authenticate laboratory observations.
+
+On small screens, use Overview / Operations / Recall / Ledger links. The graph starts at a readable scale: pan to downstream nodes and use the separate zoom/reset toolbar. Ledger rows expose transaction hashes for independent RPC or explorer checks.
+
+The current theme is dark-only. Only capture RecallMesh browser pages when adding screenshots; never capture unrelated applications or the desktop.

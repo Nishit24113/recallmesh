@@ -1,159 +1,109 @@
 # RecallMesh
 
-**A blockchain supply-chain provenance system with collateralized, topology-aware recall liability.**
-CSE 540 — Engineering Blockchain Applications (Fall B 2026), Project Group 12.
+Supply-chain provenance with collateral-backed recall liability. Built for CSE 540, Project Group 12.
 
-> **Status.** The contracts, oracle service, IPFS integration, dApp and benchmarks are complete
-> (**36 passing tests**). Polygon Amoy deployment is scripted (`npm run deploy:amoy`). It is waiting
-> on a faucet-funded key; see [Deploy to Polygon Amoy](#deploy-to-polygon-amoy).
+A producer locks a bond when creating a product lot. A signed recall freezes the affected supply chain, slashes the root producer's collateral, and compensates downstream holders. An arbiter can overturn a disputed recall and refund the bond.
 
-## What it does
+![RecallMesh desktop dashboard showing contract-backed lots and settlement events](docs/images/dashboard.png)
 
-Ordinary supply-chain provenance systems record *where* a product went. RecallMesh makes the
-provenance edges carry **enforceable, collateralized liability**:
+<details>
+<summary>Phone layout</summary>
+<img src="docs/images/mobile.png" width="390" alt="RecallMesh phone layout with section navigation and readable graph controls">
+</details>
 
-1. **Producing a lot locks collateral** in proportion to its quantity, for a liability period.
-2. A lab or regulator **oracle** publishes its test certificate to **IPFS** and signs an EIP-712
-   recall for the defective **root lot**. The signature binds the certificate's CID.
-3. The contract **derives the at-fault actor from the graph** (the root lot's producer),
-   **traverses the provenance DAG** and **quarantines** every descendant lot. Frozen lots cannot
-   move by any transfer path.
-4. The bond locked for the root lot is **slashed into escrow**. The accused can **challenge**
-   within a window, and an arbiter upholds or overturns.
-5. Settlement **pays downstream holders pro-rata** to the quarantined units they hold, computed
-   on-chain, or **refunds** the accused if the attribution was overturned.
+*Screenshots show the deployed Polygon Amoy testnet demo with synthetic products and lab inputs, not production food-safety data.*
 
-The novelty is that the same graph traversal decides what is quarantined, who pays, and who is
-paid. See [`docs/architecture.md`](docs/architecture.md) and [`docs/prior_art.md`](docs/prior_art.md).
+## What works
 
-## Contract overview
+- **Provenance:** registered stakeholders, ERC-1155 lots, parent relationships, custody transfers.
+- **Collateral:** per-lot locks, root-producer attribution, slashing, refunds and credited withdrawals.
+- **Recall:** eager traversal or Merkle commitments; descendants cannot transfer or produce children once an ancestor is recalled.
+- **Disputes:** evidence CIDs, challenge windows, arbiter decisions and downstream payouts.
+- **Oracle:** a separate EIP-712 signer, authenticated POST endpoints, CID-bound certificates and permissionless proof relaying.
+- **Storage:** local CID-addressed development storage, or actual publication and pin confirmation through Kubo. Gateway retrieval verifies the bytes against the CID.
+
+**Validation status:** all five contracts are deployed and wired on **Polygon Amoy**, with 13 confirmed receipts. [RecallEngine explorer](https://amoy.polygonscan.com/address/0x76223CA088eCfA433BF74579EE475d8FE194C493) · [deployment receipts](deployments/amoy.json). Both public recall scenarios are settled, with payout/refund receipts recorded. Independent public IPFS retrieval remains unverified. See [evaluation evidence and limitations](docs/evaluation.md).
+
+## Run locally
+
+Use **Node.js 22 LTS**, npm, and a browser wallet such as MetaMask. Solidity 0.8.24 and the other dependencies are installed by npm.
+
+```bash
+npm ci
+npm --prefix ui ci
+npm test
+
+# Terminal 1: keep the development chain running
+npm run node
+
+# Terminal 2: deploy and create the synthetic example supply chain
+npm run deploy:local
+npm run seed:local
+
+# Terminal 3: keep the oracle running
+npm run oracle
+
+# Terminal 4: start the UI
+npm --prefix ui run dev -- --host 127.0.0.1 --port 5173 --strictPort
+```
+
+Open **http://127.0.0.1:5173**. Add MetaMask network `31337`, RPC `http://127.0.0.1:8545`. Hardhat account #0 is admin/arbiter; #3–#6 are the seeded stakeholders. Account #1 signs oracle results. **Hardhat keys and balances are test-only.** Restarting the chain clears its state: redeploy and seed afterward.
+
+No environment file is needed locally. Without `IPFS_API_URL`, files remain on disk: a CID does **not** mean a file was published to IPFS. Expand **inspect data source** for RPC, contracts, storage mode and the memory-only oracle token field. Expand a ledger row's **Transaction evidence** to inspect its hash.
+
+## Deploy and evaluate on Amoy
+
+Amoy is Polygon's **testnet**, chain `80002`, using faucet POL—not mainnet funds.
+
+```bash
+npm run setup:amoy       # fresh deployer/oracle wallets + API token in .env.amoy
+# Fund BOTH printed addresses with faucet POL.
+# Configure IPFS_API_URL in .env.amoy; see the deployment guide.
+npm run preflight:amoy   # read-only; a missing deployment is expected on the first run
+
+# These commands spend test POL and update the UI's deployment addresses:
+AMOY_SEND_TRANSACTIONS=1 npm run deploy:amoy
+AMOY_SEND_TRANSACTIONS=1 npm run seed:amoy
+npm run oracle:amoy      # keep running in another terminal
+
+npm run evaluate:amoy    # read-only scenario preview
+AMOY_SEND_TRANSACTIONS=1 npm run evaluate:amoy
+```
+
+Setup never overwrites an existing `.env.amoy`. Keep it private: it contains wallet keys and an API token. The UI token belongs only in the password field, **never** a bundled `VITE_*` variable. Evaluation records real receipts and partial progress; it must not be presented as successful before the on-chain checks finish.
+
+See [deployment, IPFS and evidence instructions](docs/deployment.md) for node setup, public retrieval, output files and troubleshooting.
+
+## Contracts
 
 | Contract | Responsibility |
 |---|---|
-| `ActorRegistry` | Registers participants (producer, supplier, processor, distributor, retailer, regulator). |
-| `LotRegistry` (ERC-1155) | Lots as tokens with parent edges (the DAG); bounded descendant traversal; freeze enforced in the single `_update` hook; holder tracking; locks bond on `createLot`. |
-| `LiabilityBond` | Free and locked bond per actor; per-lot locks (`bondPerUnit × qty`, `liabilityPeriod`); slashing into per-recall escrow; pro-rata payout with credit fallback; refunds. |
-| `RecallEngine` | Verifies the oracle's EIP-712 recall, derives fault from the DAG, quarantines (eager BFS or Merkle proofs), slashes, opens the dispute, settles. |
-| `DisputeModule` | UMA-style challenge window plus arbiter, so slashing is never unilateral. |
+| `ActorRegistry` | Participant registration and roles |
+| `LotRegistry` | Provenance graph, ERC-1155 custody, inherited freeze checks |
+| `LiabilityBond` | Per-lot collateral, escrow, payouts and refunds |
+| `RecallEngine` | Oracle verification, recall initiation and settlement |
+| `DisputeModule` | Challenge window and arbiter rulings |
 
-Shared enums and structs live in `contracts/interfaces/Types.sol`. Each contract has a matching
-interface in `contracts/interfaces/`.
+Eager recalls do descendant work in the initiation transaction. Merkle initiation commits roots without descendant writes; proofs record individual lots and claim shares. Merkle distributes work across transactions—it is **not necessarily cheaper in total**. Ancestor checks also increase the gas of transfers and child creation on deep graphs.
 
-### Two recall modes
-
-| | Eager | Merkle-anchored |
-|---|---|---|
-| Initiate | `initiateRecall(root, maxNodes, certCID, sig)`: on-chain BFS + quarantine | `initiateRecallMerkle(root, qRoot, pRoot, totalWeight, certCID, sig)`: O(1) |
-| Quarantine | in the initiate tx | `quarantineWithProof(recallId, lotId, proof)`, permissionless |
-| Settle (upheld) | `finalizeRecall(recallId)`: payout table computed on-chain | `claimPayout(recallId, lotId, holder, weight, proof)`: pays the holder |
-| Settle (overturned) | `finalizeRecall`: refund | `finalizeRecall`: refund |
-| Gas at 84 lots | 2.33M init + 2.94M finalize | 0.36M init, ~76K per quarantine, ~103K per claim |
-
-Full numbers: [`docs/benchmark_results.md`](docs/benchmark_results.md) and
-[`docs/merkle_results.md`](docs/merkle_results.md).
-
-## Repository structure
-
-```
-contracts/            the five contracts + interfaces/ (+ test/RejectingHolder.sol, test-only)
-offchain/
-  oracle.js           lab/regulator oracle service (HTTP, port 8787)
-  ipfs.js             IPFS content IDs (standard CIDv1) + local content store
-scripts/
-  lib/system.js       deploy + wire all contracts (shared by every script and the tests)
-  lib/eip712.js       recall signing (eager + Merkle)
-  merkle.js           Merkle trees/proofs + buildRecallFromChain()
-  deploy.js           deploy to any network; writes deployments/<net>.json + ui/src/deployments.json
-  seed.js             demo actors, bonds and an 8-lot DAG with IPFS metadata
-  simulate-feed.js    simulated lab/IoT feed posting to the oracle
-  demo.js             one-shot terminal demo on the in-process chain
-  benchmark.js, aggregate.js, benchmark_merkle.js   gas benchmarks
-test/                 Hardhat tests (contracts, Merkle path, oracle + IPFS)
-ui/                   React + Ethers.js + React Flow dApp
-bench/                benchmark configs + SLURM array job for ASU SOL
-docs/                 architecture, prior art, bond sizing, benchmark results
-```
-
-## Setup
-
-- **Node.js** ≥ 18 (tested on 22) and **npm**
-- **Hardhat** + `@nomicfoundation/hardhat-toolbox`, **Solidity 0.8.24**, **OpenZeppelin Contracts 5**
+## Tests, benchmarks and report material
 
 ```bash
-npm install
-npx hardhat compile
-npx hardhat test                 # 36 passing
-npm run demo                     # terminal walkthrough on an in-process chain
+npm test
+npm --prefix ui run build
+npm run bench:merkle
+# Eager sweep and aggregation: see bench/README.md
 ```
 
-## Run the full local stack
+- [Architecture and trust model](docs/architecture.md)
+- [Eager gas measurements](docs/benchmark_results.md) · [Merkle comparison and ancestry costs](docs/merkle_results.md)
+- [Bond-sizing analysis](docs/bond_sizing.md) · [Prior-art comparison](docs/prior_art.md)
+- [Evaluation evidence and remaining limitations](docs/evaluation.md)
 
-```bash
-npx hardhat node                 # terminal 1: local chain
-npm run deploy:local             # terminal 2: deploy + write ui/src/deployments.json
-npm run seed:local               #             demo actors, bonds, 8-lot DAG
-npm run oracle                   # terminal 3: oracle service on :8787
-cd ui && npm install && npm run dev   # terminal 4: open the printed URL
-```
-
-In MetaMask, add the local network (RPC `http://127.0.0.1:8545`, chain id `31337`) and import
-Hardhat account **#0**, which is the admin and arbiter. Seeded actors are accounts #3–#6 (Farm,
-Mill, Distributor, Grocer). Import #3 to try a challenge as the accused farm. The oracle service
-signs with account #1.
-
-To drive a recall without the UI: `npm run feed` (add `MODE=merkle SUBMIT=1` to have the oracle
-submit a Merkle recall itself).
-
-### Oracle service API
-
-| Route | Purpose |
-|---|---|
-| `GET /health` | oracle address, chain, IPFS mode |
-| `POST /lab-results` | `{lotId, result: "pass"\|"fail", test?, lab?, reading?, mode?: "eager"\|"merkle", submit?}` → certificate CID + signed recall |
-| `GET /recalls/:id/proofs[?holder=]` | Merkle quarantine + payout proofs |
-| `POST /recalls/:id/quarantine-all` | relay `quarantineWithProof` for every affected lot |
-| `POST /recalls/:id/claim-all` | relay `claimPayout` for every entry (funds always go to the holder) |
-| `POST /ipfs`, `GET /ipfs/:cid` | store / read JSON or bytes |
-
-## Deploy to Polygon Amoy
-
-1. `cp .env.example .env`, then set `AMOY_RPC_URL` and `PRIVATE_KEY` (deployer, funded from the
-   [Amoy faucet](https://faucet.polygon.technology/)). These are the only required values; the
-   deployer key also acts as the oracle signer unless you set `ORACLE_PRIVATE_KEY`.
-2. Deploy and seed:
-   ```bash
-   npm run deploy:amoy          # writes deployments/amoy.json + ui/src/deployments.json
-   npm run seed:amoy            # funds 4 generated actor wallets (keys in deployments/amoy-actors.json, gitignored)
-   ```
-3. Run the oracle (`npm run oracle`; it uses `AMOY_RPC_URL` and `PRIVATE_KEY`) and start the UI.
-
-On testnets the challenge window defaults to 15 minutes (`CHALLENGE_WINDOW_SECONDS`), so a live
-demo can auto-uphold without waiting days, and `bondPerUnit` defaults to 0.0001 POL.
-
-## Parameters
-
-| Parameter | Where | Default |
-|---|---|---|
-| `bondPerUnit` | `LiabilityBond.setBondPerUnit` | 0.01 ETH local / 0.0001 POL Amoy |
-| `liabilityPeriod` | `LiabilityBond.setLiabilityPeriod` | 30 days |
-| `challengeWindow` | `RecallEngine.setChallengeWindow` | 3 days local / 15 min Amoy |
-| oracle / arbiter | `RecallEngine.setOracle` / `DisputeModule.setArbiter` | account #1 locally, deployer on Amoy / deployer |
-
-Sizing rationale: [`docs/bond_sizing.md`](docs/bond_sizing.md).
-
-## Benchmarks
-
-```bash
-for i in $(seq 0 9); do CONFIG_INDEX=$i npx hardhat run scripts/benchmark.js; done
-node scripts/aggregate.js        # -> docs/benchmark_results.md
-npm run bench:merkle             # -> docs/merkle_results.md
-sbatch bench/run_benchmark.sbatch   # parallel sweep on ASU SOL
-```
+**Trust boundary:** lab observations, quantities and parent relationships are supplied by participants. Signatures prove authorization and bind certificate content; they do not prove a physical test occurred. One oracle and one arbiter remain trusted. This is a research prototype, not an audited production system.
 
 ## Team
 
 Jash Ramde Karangiya · Krish Patel · Nishit Pankajkumar Patel · Pratham Manish Savjani · Yahia Alqurnawi
 
-## License
-
-MIT
+MIT licensed.

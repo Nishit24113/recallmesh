@@ -8,7 +8,11 @@ require("dotenv").config();
  *     AMOY_RPC_URL  (e.g. an Alchemy/Infura Amoy endpoint)
  *     PRIVATE_KEY   (deployer key; never commit this)
  */
-const { AMOY_RPC_URL, PRIVATE_KEY } = process.env;
+const { AMOY_RPC_URL, PRIVATE_KEY, AMOY_GAS_PRICE_GWEI } = process.env;
+const amoyGasPrice = AMOY_GAS_PRICE_GWEI === undefined ? "auto" : Number(require("ethers").parseUnits(AMOY_GAS_PRICE_GWEI, "gwei"));
+if (amoyGasPrice !== "auto" && (!Number.isSafeInteger(amoyGasPrice) || amoyGasPrice <= 0)) {
+  throw new Error("AMOY_GAS_PRICE_GWEI must be positive and safely representable in wei");
+}
 
 /** @type import('hardhat/config').HardhatUserConfig */
 module.exports = {
@@ -28,6 +32,7 @@ module.exports = {
       url: AMOY_RPC_URL || "",
       accounts: PRIVATE_KEY ? [PRIVATE_KEY] : [],
       chainId: 80002,
+      gasPrice: amoyGasPrice,
     },
   },
 };

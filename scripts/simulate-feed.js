@@ -7,6 +7,7 @@
  *
  * Env: ORACLE_URL (default http://127.0.0.1:8787), TARGET_LOT (default 1),
  *      PASS_LOTS (comma list, default "2,3"), MODE ("eager" | "merkle"), SUBMIT ("1" = oracle submits)
+ *      ORACLE_API_TOKEN (bearer token when the oracle requires authentication)
  */
 const ORACLE_URL = process.env.ORACLE_URL || "http://127.0.0.1:8787";
 const TARGET = Number(process.env.TARGET_LOT || 1);
@@ -17,7 +18,10 @@ const SUBMIT = process.env.SUBMIT === "1";
 async function post(body) {
   const res = await fetch(`${ORACLE_URL}/lab-results`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      ...(process.env.ORACLE_API_TOKEN ? { Authorization: `Bearer ${process.env.ORACLE_API_TOKEN}` } : {}),
+    },
     body: JSON.stringify(body),
   });
   const json = await res.json();
@@ -32,7 +36,7 @@ async function main() {
   for (const lotId of PASS) {
     const r = await post({
       lotId,
-      lab: "ColdChain IoT gateway",
+      lab: "Synthetic ColdChain IoT gateway",
       test: "Cold-chain temperature log",
       result: "pass",
       reading: { maxTempC: 3.8, limitC: 5 },
@@ -42,11 +46,11 @@ async function main() {
 
   const r = await post({
     lotId: TARGET,
-    lab: "State Food Safety Lab",
+    lab: "Synthetic demo food safety lab",
     test: "Listeria monocytogenes PCR",
     result: "fail",
     reading: { cfuPerGram: 140, limit: 0 },
-    notes: "Positive on 3 of 5 samples",
+    notes: "Synthetic input: positive on 3 of 5 simulated samples",
     mode: MODE,
     submit: SUBMIT,
   });

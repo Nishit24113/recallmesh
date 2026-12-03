@@ -42,6 +42,31 @@ describe("RecallMesh — structural wiring", function () {
     const { lots, outsider } = await loadFixture(fixture);
     await expect(lots.connect(outsider).createLot([], 1, "ipfs://x")).to.be.revertedWith("actor not active");
   });
+
+  it("keeps graph status labels tied to contract state during propagation replay", async function () {
+    const { buildGraph, STATUS } = await import("../ui/src/lib/contracts.js");
+    const { lots, engine, admin } = await loadFixture(fixture);
+    await recallEager(engine, admin, 1);
+    const chainLots = await Promise.all([1, 2].map(async (id) => {
+      const lot = await lots.getLot(id);
+      return { id, status: Number(lot.status), parents: lot.parents.map(Number) };
+    }));
+    const graph = buildGraph(chainLots, { 1: Status.Active, 2: Status.Active });
+    for (const lot of chainLots) {
+      expect(graph.nodes.find((node) => node.id === String(lot.id)).data.label.split("\n").at(-1))
+        .to.equal(STATUS[lot.status]);
+    }
+  });
+
+  it("decodes credited payout withdrawals for the UI settlement ledger", async function () {
+    const { ABIS } = await import("../ui/src/lib/contracts.js");
+    const { bond, retailer } = await loadFixture(fixture);
+    const event = bond.interface.encodeEventLog(bond.interface.getEvent("ClaimableWithdrawn"), [retailer.address, 42n]);
+    const decoded = new ethers.Interface(ABIS.LiabilityBond).parseLog(event);
+    expect(decoded.name).to.equal("ClaimableWithdrawn");
+    expect(decoded.args.to).to.equal(retailer.address);
+    expect(decoded.args.amount).to.equal(42n);
+  });
 });
 
 describe("RecallMesh — DAG traversal", function () {
@@ -51,10 +76,38 @@ describe("RecallMesh — DAG traversal", function () {
     expect(affected).to.deep.equal([2, 3, 4, 5]); // not 6/7
   });
 
-  it("honors the maxNodes traversal cap", async function () {
+  it("counts unique descendants, not diamond paths, against the exact cap", async function () {
+    const { lots, engine, admin } = await loadFixture(fixture);
+    expect((await lots.affectedDescendants(1, 4)).map(Number)).to.deep.equal([2, 3, 4, 5]);
+    await recallEager(engine, admin, 1, CID, 4);
+    expect((await engine.affectedOf(1)).map(Number)).to.deep.equal([2, 3, 4, 5]);
+    for (const id of [2, 3, 4, 5]) expect(await lots.statusOf(id)).to.equal(Status.Quarantined);
+  });
+
+  it("dedupes repeated parent edges before enqueueing", async function () {
+    const { lots, processor } = await loadFixture(fixture);
+    await lots.connect(processor).createLot([6, 6], 1, "ipfs://duplicate-parent"); // 8
+    await lots.connect(processor).createLot([8], 1, "ipfs://tail"); // 9
+    expect((await lots.affectedDescendants(6, 3)).map(Number)).to.deep.equal([7, 8, 9]);
+  });
+
+  it("rejects insufficient caps instead of returning a partial descendant set", async function () {
     const { lots } = await loadFixture(fixture);
-    const capped = await lots.affectedDescendants(1, 2);
-    expect(capped.length).to.equal(2);
+    for (const cap of [0, 1, 2, 3]) {
+      await expect(lots.affectedDescendants(1, cap)).to.be.revertedWith("maxNodes exceeded");
+    }
+    expect(await lots.affectedDescendants(5, 0)).to.deep.equal([]);
+    await expect(lots.affectedDescendants(999, 0)).to.be.revertedWith("no lot");
+  });
+
+  it("rolls back recall, quarantine and slashing when the traversal cap is insufficient", async function () {
+    const { lots, engine, admin, bond, disputes } = await loadFixture(fixture);
+    await expect(recallEager(engine, admin, 1, CID, 3)).to.be.revertedWith("maxNodes exceeded");
+    for (const id of [1, 2, 3, 4, 5]) expect(await lots.statusOf(id)).to.equal(Status.Active);
+    expect(await engine.recallCount()).to.equal(0n);
+    expect(await bond.escrowOf(1)).to.equal(0n);
+    expect((await bond.lotLock(1)).remaining).to.equal(eth("1"));
+    expect((await disputes.getDispute(1)).deadline).to.equal(0n);
   });
 });
 
@@ -191,6 +244,48 @@ describe("RecallMesh — recall initiation", function () {
     expect((await engine.getRecall(1)).slashed).to.equal(eth("1"));
     expect(await bond.bondOf(producer.address)).to.equal(eth("0.9"));
   });
+});
+
+describe("RecallMesh — dispute resolution", function () {
+  it("rejects an arbiter ruling on a nonexistent dispute", async function () {
+    const { disputes, admin } = await loadFixture(fixture);
+    await expect(disputes.connect(admin).resolveDispute(999, false)).to.be.revertedWith("no dispute");
+    expect(await disputes.isResolved(999)).to.equal(false);
+  });
+
+  for (const upheld of [false, true]) {
+    it(`allows an unchallenged pre-deadline arbiter ruling: upheld=${upheld}`, async function () {
+      const { engine, disputes, admin, outsider } = await loadFixture(fixture);
+      await recallEager(engine, admin, 1);
+      await expect(disputes.connect(outsider).resolveDispute(1, upheld)).to.be.revertedWith("only arbiter");
+      const { deadline } = await disputes.getDispute(1);
+      await time.setNextBlockTimestamp(deadline);
+      await disputes.connect(admin).resolveDispute(1, upheld);
+      expect(await disputes.isResolved(1)).to.equal(true);
+      expect(await disputes.isUpheld(1)).to.equal(upheld);
+      await expect(disputes.connect(admin).resolveDispute(1, !upheld)).to.be.revertedWith("already resolved");
+    });
+  }
+
+  for (const settled of [false, true]) {
+    it(`rejects rulings after automatic resolution, settled=${settled}`, async function () {
+      const { engine, disputes, admin, bond } = await loadFixture(fixture);
+      await recallEager(engine, admin, 1);
+      const { deadline } = await disputes.getDispute(1);
+      await time.increaseTo(deadline + 1n);
+      expect(await disputes.isResolved(1)).to.equal(true);
+      expect(await disputes.isUpheld(1)).to.equal(true);
+      if (settled) {
+        await engine.finalizeRecall(1);
+        expect(await bond.escrowOf(1)).to.equal(0n);
+      }
+      for (const upheld of [false, true]) {
+        await expect(disputes.connect(admin).resolveDispute(1, upheld)).to.be.revertedWith("already resolved");
+      }
+      expect(await disputes.isResolved(1)).to.equal(true);
+      expect(await disputes.isUpheld(1)).to.equal(true);
+    });
+  }
 });
 
 describe("RecallMesh — settlement", function () {

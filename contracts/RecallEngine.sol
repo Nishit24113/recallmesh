@@ -59,6 +59,7 @@ contract RecallEngine is IRecallEngine, EIP712, Ownable {
     mapping(uint256 => bytes32) private _quarantineRoot;    // recallId => root of affected lot ids
     mapping(uint256 => bytes32) private _payoutRoot;        // recallId => root of (lotId,holder,weight)
     mapping(uint256 => uint256) private _payoutTotalWeight; // recallId => sum of weights
+    mapping(uint256 => uint256) private _claimedPayoutWeight;
     mapping(uint256 => mapping(uint256 => bool)) private _lotQuarantined; // recallId => lotId => done
     mapping(uint256 => mapping(bytes32 => bool)) private _claimed;        // recallId => leafKey => claimed
 
@@ -242,8 +243,19 @@ contract RecallEngine is IRecallEngine, EIP712, Ownable {
         require(!_claimed[recallId][key], "already claimed");
         bytes32 leaf = keccak256(bytes.concat(key));
         require(MerkleProof.verify(proof, _payoutRoot[recallId], leaf), "bad proof");
+        require(weight > 0, "no weight");
+        uint256 totalWeight = _payoutTotalWeight[recallId];
+        require(weight <= totalWeight - _claimedPayoutWeight[recallId], "weight exceeded");
         _claimed[recallId][key] = true;
-        uint256 share = (r.slashed * weight) / _payoutTotalWeight[recallId];
+        _claimedPayoutWeight[recallId] += weight;
+        uint256 share;
+        if (_claimedPayoutWeight[recallId] == totalWeight) {
+            r.state = RecallState.Finalized;
+            emit RecallFinalized(recallId, r.slashed);
+            share = bond.escrowOf(recallId); // Last claim absorbs only the accumulated rounding dust.
+        } else {
+            share = (r.slashed * weight) / totalWeight;
+        }
         if (share > 0) bond.payFromEscrow(recallId, holder, share);
         emit PayoutClaimed(recallId, lotId, holder, share);
     }
@@ -278,9 +290,9 @@ contract RecallEngine is IRecallEngine, EIP712, Ownable {
     {
         address atFault = lots.producerOf(rootLotId);
         require(atFault != address(0), "no lot");
-        require(lots.statusOf(rootLotId) != LotStatus.Recalled, "already recalled");
 
         recallId = _nextRecallId++;
+        // The registry rejects repeated recalls without traversing the root's ancestry.
         lots.setStatus(rootLotId, LotStatus.Recalled);
         uint256 slashed = bond.slashForLot(atFault, rootLotId, recallId);
 

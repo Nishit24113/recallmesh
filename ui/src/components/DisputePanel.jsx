@@ -32,7 +32,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
 
   let status = "";
   if (r) {
-    if (settled) status = r.isUpheld ? "Settled — paid to downstream holders" : "Settled — slashed bond refunded to accused";
+    if (settled) status = r.isUpheld ? "Settled — see transfers, credits or refunds below" : "Settled — slashed bond refunded to accused";
     else if (d.resolved) status = d.upheld ? "Upheld by arbiter" : "Overturned by arbiter";
     else if (d.challenged) status = "Challenged — awaiting arbiter";
     else if (windowOpen) status = `Challenge window open (${left(d.deadline - data.now)})`;
@@ -61,7 +61,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
         { type: "RecallMesh/DisputeEvidence", recallId: r.id, statement: evidence.trim(), submittedBy: account, at: new Date().toISOString() },
         `dispute-${r.id}.json`
       );
-      say(`Evidence on IPFS: ${doc.cid.slice(0, 18)}…`);
+      say(`Evidence stored under CID: ${doc.cid.slice(0, 18)}…`);
       const rc = await tx(() => disputes().submitChallenge(r.id, doc.uri), `Challenge recall #${r.id}`);
       if (rc) setEvidence("");
     });
@@ -102,7 +102,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
   return (
     <>
       <h2><span className="step">6</span>Dispute &amp; settlement</h2>
-      <select value={selected ?? ""} onChange={(e) => setSelected(Number(e.target.value))}>
+      <select aria-label="Recall to review" value={selected ?? ""} onChange={(e) => setSelected(Number(e.target.value))}>
         {data.recalls.map((x) => (
           <option key={x.id} value={x.id}>
             Recall #{x.id} · root L{x.rootLotId} · {MODE[x.mode]}
@@ -126,7 +126,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
 
           {payouts.length > 0 && (
             <>
-              <div className="result-sub">{payouts.some((p) => p.name === "BondRefunded") ? "Refund" : "Paid pro-rata (weight = units held)"}</div>
+              <div className="result-sub">{payouts.some((p) => p.name === "BondRefunded") ? "Refund" : "Payouts and credits (weight = units held)"}</div>
               {payouts.map((p) => (
                 <div key={p.txHash + p.index} className="payout">
                   <span>
@@ -147,8 +147,9 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
 
       {r && isAccused && !d.challenged && windowOpen && !d.resolved && (
         <>
-          <label>You are the accused — contest the attribution</label>
+          <label htmlFor="dispute-evidence">You are the accused — contest the attribution</label>
           <textarea
+            id="dispute-evidence"
             rows={3}
             placeholder="e.g. Contamination entered after our lot shipped; temperature logs attached…"
             value={evidence}
@@ -158,7 +159,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
         </>
       )}
 
-      {r && !settled && !d.resolved && (
+      {r && !settled && !r.isResolved && (
         <div className="row">
           <button className="secondary" onClick={() => resolve(true)} disabled={working || !isArbiter} title={isArbiter ? "" : "Connect the arbiter account"}>
             Arbiter: uphold
@@ -168,7 +169,7 @@ export default function DisputePanel({ signer, account, data, tx, say, oracle, r
           </button>
         </div>
       )}
-      {r && !settled && !d.resolved && !isArbiter && <small>Arbiter: {nameOf(data.arbiter)}</small>}
+      {r && !settled && !r.isResolved && !isArbiter && <small>Arbiter: {nameOf(data.arbiter)}</small>}
 
       {r && isLocal && windowOpen && !d.resolved && !settled && (
         <button className="secondary" onClick={skip} disabled={working}>Skip challenge window (local chain)</button>

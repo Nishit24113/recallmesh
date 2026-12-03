@@ -71,7 +71,7 @@ contract LotRegistry is ILotRegistry, ERC1155, Ownable {
         // (this builds the DAG). Building on recalled/quarantined stock is rejected.
         for (uint256 i = 0; i < parents.length; i++) {
             require(parents[i] < lotId && _lots[parents[i]].id != 0, "bad parent");
-            require(_lots[parents[i]].status == LotStatus.Active, "parent frozen");
+            require(_effectiveStatus(parents[i]) == LotStatus.Active, "parent frozen");
             _children[parents[i]].push(lotId);
         }
 
@@ -108,9 +108,9 @@ contract LotRegistry is ILotRegistry, ERC1155, Ownable {
     {
         if (from != address(0)) {
             require(to == address(0) || actors.isActive(to), "recipient inactive");
-            for (uint256 i = 0; i < ids.length; i++) {
-                require(_lots[ids[i]].status == LotStatus.Active, "lot frozen");
-            }
+        }
+        for (uint256 i = 0; i < ids.length; i++) {
+            require(_effectiveStatus(ids[i]) == LotStatus.Active, "lot frozen");
         }
 
         super._update(from, to, ids, values);
@@ -129,12 +129,48 @@ contract LotRegistry is ILotRegistry, ERC1155, Ownable {
 
     /// @inheritdoc ILotRegistry
     function getLot(uint256 lotId) external view returns (Lot memory) {
-        return _lots[lotId];
+        Lot memory lot = _lots[lotId];
+        lot.status = _effectiveStatus(lotId);
+        return lot;
     }
 
     /// @inheritdoc ILotRegistry
     function statusOf(uint256 lotId) external view returns (LotStatus) {
-        return _lots[lotId].status;
+        return _effectiveStatus(lotId);
+    }
+
+    /// @dev Resolve lazy freezes without writes or external calls; visit each ancestor only once.
+    function _effectiveStatus(uint256 lotId) internal view returns (LotStatus) {
+        LotStatus ownStatus = _lots[lotId].status;
+        if (ownStatus != LotStatus.Active || _lots[lotId].parents.length == 0) return ownStatus;
+
+        // Grow with reachable ancestors, not the number of unrelated lots or DAG paths.
+        uint256[] memory queue = new uint256[](8);
+        queue[0] = lotId;
+        uint256 head;
+        uint256 tail = 1;
+        while (head < tail) {
+            uint256[] storage parents = _lots[queue[head++]].parents;
+            for (uint256 i = 0; i < parents.length; i++) {
+                uint256 parent = parents[i];
+                bool seen;
+                for (uint256 j = 0; j < tail; j++) {
+                    if (queue[j] == parent) {
+                        seen = true;
+                        break;
+                    }
+                }
+                if (seen) continue;
+                if (_lots[parent].status != LotStatus.Active) return LotStatus.Quarantined;
+                if (tail == queue.length) {
+                    uint256[] memory expanded = new uint256[](queue.length * 2);
+                    for (uint256 j = 0; j < tail; j++) expanded[j] = queue[j];
+                    queue = expanded;
+                }
+                queue[tail++] = parent;
+            }
+        }
+        return LotStatus.Active;
     }
 
     /// @inheritdoc ILotRegistry
@@ -173,6 +209,7 @@ contract LotRegistry is ILotRegistry, ERC1155, Ownable {
     /// @inheritdoc ILotRegistry
     function setStatus(uint256 lotId, LotStatus status) external onlyRecallEngine {
         require(_lots[lotId].id != 0, "no lot");
+        if (status == LotStatus.Recalled) require(_lots[lotId].status != LotStatus.Recalled, "already recalled");
         _lots[lotId].status = status;
         emit LotStatusChanged(lotId, status);
     }
@@ -184,44 +221,34 @@ contract LotRegistry is ILotRegistry, ERC1155, Ownable {
         returns (uint256[] memory)
     {
         require(_lots[rootLotId].id != 0, "no lot");
-        uint256[] memory result = new uint256[](maxNodes);
-        uint256[] memory queue = new uint256[](maxNodes);
-        uint256 count;
+        uint256[] memory queue = new uint256[](maxNodes + 1);
         uint256 qHead;
-        uint256 qTail;
+        uint256 qTail = 1;
 
-        // Seed the queue with the root's direct children.
-        uint256[] storage rootKids = _children[rootLotId];
-        for (uint256 i = 0; i < rootKids.length && qTail < maxNodes; i++) {
-            queue[qTail++] = rootKids[i];
-        }
+        // Seed with the root; it does not count against the descendant cap.
+        queue[0] = rootLotId;
 
-        // BFS over child edges; dedupe against `result` (a DAG node is reachable by
-        // multiple paths) and stop at the maxNodes cap.
-        while (qHead < qTail && count < maxNodes) {
-            uint256 node = queue[qHead++];
-
-            bool seen;
-            for (uint256 j = 0; j < count; j++) {
-                if (result[j] == node) {
-                    seen = true;
-                    break;
+        // Dedupe before enqueueing so multiple DAG paths cannot consume the cap.
+        while (qHead < qTail) {
+            uint256[] storage kids = _children[queue[qHead++]];
+            for (uint256 k = 0; k < kids.length; k++) {
+                bool seen;
+                for (uint256 j = 0; j < qTail; j++) {
+                    if (queue[j] == kids[k]) {
+                        seen = true;
+                        break;
+                    }
                 }
-            }
-            if (seen) continue;
-
-            result[count++] = node;
-
-            uint256[] storage kids = _children[node];
-            for (uint256 k = 0; k < kids.length && qTail < maxNodes; k++) {
+                if (seen) continue;
+                require(qTail <= maxNodes, "maxNodes exceeded");
                 queue[qTail++] = kids[k];
             }
         }
 
-        // Shrink to the actual count.
-        uint256[] memory out = new uint256[](count);
-        for (uint256 i = 0; i < count; i++) {
-            out[i] = result[i];
+        // Shrink to the actual descendant count, excluding the root.
+        uint256[] memory out = new uint256[](qTail - 1);
+        for (uint256 i = 0; i < out.length; i++) {
+            out[i] = queue[i + 1];
         }
         return out;
     }
