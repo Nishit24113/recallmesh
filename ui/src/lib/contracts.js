@@ -42,6 +42,7 @@ export const ABIS = {
     "event PayoutDistributed(uint256 indexed recallId, uint256 totalAmount, uint256 recipients)",
     "event ClaimPaid(uint256 indexed recallId, address indexed to, uint256 amount)",
     "event PayoutCredited(uint256 indexed recallId, address indexed to, uint256 amount)",
+    "event ClaimableWithdrawn(address indexed to, uint256 amount)",
   ],
   DisputeModule: [
     "function arbiter() view returns (address)",
@@ -116,7 +117,7 @@ export function propagationLayers(lots, root, ids) {
 }
 
 // Generate react-flow nodes/edges from on-chain lot data, auto-laid-out by DAG depth.
-// `display` optionally overrides a lot's status (used while animating a recall).
+// `display` replays status colors; labels always retain the loaded contract status.
 export function buildGraph(lots, display = {}, roots = new Set()) {
   const map = new Map(lots.map((l) => [l.id, l]));
   const depthCache = {};
@@ -142,7 +143,7 @@ export function buildGraph(lots, display = {}, roots = new Set()) {
         id: String(l.id),
         position: { x: i * 220 + 30, y: Number(lvl) * 140 + 20 },
         data: {
-          label: `L${l.id}${l.name ? " · " + l.name : ""}\n${l.producerName || ROLE[l.role] || "?"}\n${STATUS[st]}${roots.has(l.id) ? " · root" : ""}`,
+          label: `L${l.id}${l.name ? " · " + l.name : ""}\n${l.producerName || ROLE[l.role] || "?"}\n${STATUS[l.status]}${roots.has(l.id) ? " · root" : ""}`,
         },
         style: {
           background: STATUS_COLOR[st],

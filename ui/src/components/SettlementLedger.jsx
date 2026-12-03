@@ -67,7 +67,14 @@ export default function SettlementLedger({ events, nameOf }) {
                       {url ? <a href={url} target="_blank" rel="noreferrer">#{e.blockNumber}</a> : `#${e.blockNumber}`}
                     </td>
                     <td><span className={"tag " + kind}>{kind}</span></td>
-                    <td className="desc">{text}</td>
+                    <td className="desc">
+                      {text}
+                      <details>
+                        <summary>Transaction evidence</summary>
+                        <small>Block #{e.blockNumber} · {e.name}</small>
+                        <code style={{ overflowWrap: "anywhere" }}>{e.txHash}</code>
+                      </details>
+                    </td>
                     <td className={"amt " + (amount == null ? "" : amount < 0n ? "neg" : "pos")}>
                       {amount == null ? "" : `${amount < 0n ? "−" : "+"}${fmt(amount < 0n ? -amount : amount)} ${SYMBOL}`}
                     </td>

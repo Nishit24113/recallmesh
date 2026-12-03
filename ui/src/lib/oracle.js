@@ -2,7 +2,7 @@
  * Client for the RecallMesh oracle service (offchain/oracle.js): lab results, Merkle
  * proofs and relaying, and IPFS uploads/reads.
  */
-export function oracleClient(baseUrl) {
+export function oracleClient(baseUrl, getToken = () => "") {
   const base = baseUrl.replace(/\/$/, "");
   const call = async (path, opts) => {
     let res;
@@ -15,8 +15,14 @@ export function oracleClient(baseUrl) {
     if (!res.ok) throw new Error(body.error || res.statusText);
     return body;
   };
-  const post = (path, body) =>
-    call(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const post = (path, body) => {
+    const token = getToken();
+    return call(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      body: JSON.stringify(body),
+    });
+  };
 
   return {
     url: base,

@@ -73,7 +73,8 @@ contract DisputeModule is IDisputeModule, Ownable {
     function resolveDispute(uint256 recallId, bool upheld) external {
         require(msg.sender == arbiter, "only arbiter");
         Dispute storage d = _disputes[recallId];
-        require(!d.resolved, "already resolved");
+        require(d.deadline != 0, "no dispute");
+        require(!d.resolved && (d.challenged || block.timestamp <= d.deadline), "already resolved");
         d.resolved = true;
         d.upheld = upheld;
         emit DisputeResolved(recallId, upheld);

@@ -20,7 +20,8 @@ const hre = require("hardhat");
 const fs = require("fs");
 const path = require("path");
 const { Role } = require("./lib/system.js");
-const { putJSON } = require("../offchain/ipfs.js");
+const { putJSON, storageMode } = require("../offchain/ipfs.js");
+const { guardDeployment } = require("./deploy.js");
 
 const ACTORS = [
   { key: "farm", name: "GreenField Farm", role: Role.Producer },
@@ -52,16 +53,26 @@ async function actorWallets(ethers, network, deployer) {
     keys = JSON.parse(fs.readFileSync(file, "utf8"));
   } else {
     keys = Object.fromEntries(ACTORS.map((a) => [a.key, ethers.Wallet.createRandom().privateKey]));
-    fs.writeFileSync(file, JSON.stringify(keys, null, 2) + "\n", { mode: 0o600 });
+    fs.writeFileSync(file, JSON.stringify(keys, null, 2) + "\n", { mode: 0o600, flag: "wx" });
     console.log(`Generated actor keys -> deployments/${network.name}-actors.json (keep private)`);
   }
   return Object.fromEntries(Object.entries(keys).map(([k, pk]) => [k, new ethers.Wallet(pk, deployer.provider)]));
 }
 
+function seedFeeOverrides(network) {
+  return network.config.gasPrice === "auto" ? {} : { gasPrice: network.config.gasPrice };
+}
+
 async function main() {
   const { ethers, network } = hre;
+  const fees = seedFeeOverrides(network);
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "deployments", `${network.name}.json`), "utf8"));
   const [deployer] = await ethers.getSigners();
+  const chainId = BigInt(await ethers.provider.send("eth_chainId", []));
+  guardDeployment(network.name, chainId, process.env, deployer?.address);
+  if (chainId !== BigInt(d.chainId)) throw new Error("Deployment chainId does not match RPC");
+  if (chainId === 80002n && d.deployer?.toLowerCase() !== deployer.address.toLowerCase()) throw new Error("Deployer does not match deployment metadata");
+  if (chainId === 80002n && storageMode() !== "ipfs") throw new Error("Amoy seed requires IPFS_API_URL publication backend");
   const at = (name) => ethers.getContractAt(name, d[name], deployer);
   const actors = await at("ActorRegistry");
   const bond = await at("LiabilityBond");
@@ -86,12 +97,12 @@ async function main() {
       const need = stake + gasFund;
       const have = await ethers.provider.getBalance(wallet.address);
       if (have < need) {
-        await send(deployer.sendTransaction({ to: wallet.address, value: need - have }));
+        await send(deployer.sendTransaction({ to: wallet.address, value: need - have, ...fees }));
         console.log(`Funded ${a.name} ${wallet.address} with ${ethers.formatEther(need - have)}`);
       }
     }
-    await send(actors.registerActor(wallet.address, a.role, a.name));
-    await send(bond.connect(wallet).stakeBond({ value: stake }));
+    await send(actors.registerActor(wallet.address, a.role, a.name, fees));
+    await send(bond.connect(wallet).stakeBond({ value: stake, ...fees }));
     console.log(`Registered ${a.name.padEnd(24)} ${wallet.address}  staked ${ethers.formatEther(stake)}`);
   }
 
@@ -100,18 +111,20 @@ async function main() {
       { type: "RecallMesh/LotMetadata", name, quantity: qty, unit, producer: ACTORS.find((a) => a.key === k).name },
       `lot-${i + 1}.json`
     );
-    await send(lots.connect(w[k]).createLot(parents, qty, meta.uri));
+    await send(lots.connect(w[k]).createLot(parents, qty, meta.uri, fees));
     console.log(`L${i + 1} ${name.padEnd(18)} by ${k.padEnd(5)} parents [${parents}]  ${meta.uri}`);
   }
 
   // Move some stock downstream so a recall pays several holders.
-  await send(lots.connect(w.mill).transferCustody(4, w.dist.address, 20));
-  await send(lots.connect(w.dist).transferCustody(5, w.store.address, 20));
+  await send(lots.connect(w.mill).transferCustody(4, w.dist.address, 20, fees));
+  await send(lots.connect(w.dist).transferCustody(5, w.store.address, 20, fees));
   console.log("Moved 20 bags of L4 Mill->Dist and 20 bags of L5 Dist->Store");
   console.log("\nSeeded. Next: node offchain/oracle.js, then open the UI.");
 }
 
-main().catch((e) => {
+if (require.main === module) main().catch((e) => {
   console.error(e);
   process.exitCode = 1;
 });
+
+module.exports = { seedFeeOverrides };

@@ -31,8 +31,9 @@ logistics, lost margin). Downstream holders are fully compensated when
 
   *b* · *q* ≥ α · *c* · *q*  ⇔  ***b* ≥ α · *c***
 
-The coverage ratio *b* / (α·*c*) is reported per recall: the slashed amount is on-chain, and the
-quarantined units are the sum of the payout weights.
+The slashed amount and payout weights are observable, but the prototype does not estimate real
+loss per unit or report a calibrated coverage ratio. An analyst must supply consistent units,
+α and *c* before computing *b* / (α·*c*).
 
 ## 3. Capital cost
 
@@ -48,17 +49,20 @@ latency) and for *b* close to the larger of the deterrence and coverage bounds, 
 
 | Parameter | Default | Rationale |
 |---|---|---|
-| `liabilityPeriod` | 30 days | Covers shelf life plus reporting lag for fresh produce, the demo's product class. Longer-lived goods (pharmaceuticals, electronics) need a longer *T*. |
+| `liabilityPeriod` | 30 days | Illustrative demo window, not an empirically calibrated shelf-life or detection-latency guarantee. Product-specific values need independent calibration. |
 | `bondPerUnit` (local) | 0.01 ETH | Large enough to make demo payouts readable. |
 | `bondPerUnit` (Amoy) | 0.0001 POL | Fits testnet faucet limits. Only the ratios matter for the demo. |
 
 Illustrative calculation: with *s* = $0.05/unit saved, Δ*p* = 2%, and *d* = 0.5, deterrence needs
-*b* > $5/unit. With α = 3 and *c* = $1.50/unit, coverage needs *b* ≥ $4.50/unit. At *r* = 8%/yr
-and *T* = 30 days, a $5 bond costs about $0.033 per unit produced, which is less than the $0.05
-saving it deters. The mechanism is economically viable when detection is reasonably likely.
+*b* > $5/unit. With α = 3 and *c* = $1.50/unit, coverage needs *b* ≥ $4.50/unit. Choosing a
+hypothetical **$6** bond satisfies both bounds: expected incremental slash is $0.06/unit, while
+capital cost at *r* = 8%/yr and *T* = 30/365 years is about **$0.039/unit**. This illustrates the
+model tradeoff; it does not establish economic viability with measured probabilities or losses.
+These dollar values are not a valuation or conversion of the demo's ETH/POL parameters.
 
 ## 5. Limitations and extensions
 
+- **Units are not normalized.** The synthetic fixture mixes kg, bags and packs; the contract uses declared counts as weights. Real coverage analysis needs conversion factors and a consistent loss denominator.
 - **One rate for every product and role.** A risk-weighted `bondPerUnit` (per product class or
   per actor track record) would tighten both bounds.
 - **Only the root producer pays.** When several upstream inputs share blame, liability could be

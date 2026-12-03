@@ -1,0 +1,16 @@
+{
+  "chainId": 80002,
+  "action": "cancel-stuck-deployment",
+  "originalTransactionHash": "0x18493425a146e600dbedf18f91b20e121de3a70a0b5b0af77f623a06cb277e43",
+  "hash": "0xd63770276889bc6fe86bab0bbe4bb4a97fbf4a0b969e42171c5db1483bc51d37",
+  "from": "0xF2bCFAd8B855dAe3FF99220A3F703D1167416bfD",
+  "to": "0xF2bCFAd8B855dAe3FF99220A3F703D1167416bfD",
+  "nonce": 0,
+  "valueWei": "0",
+  "blockNumber": 54439355,
+  "status": 1,
+  "gasUsed": "21000",
+  "gasPriceWei": "300000000000",
+  "feeWei": "6300000000000000",
+  "note": "Successful zero-value self-transfer replaced the unmined first deployment attempt. This is not a contract deployment."
+}

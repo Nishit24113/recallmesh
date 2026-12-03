@@ -2,7 +2,7 @@
 
 Measures how the recall path's gas cost scales with the size/shape of the provenance DAG.
 This feeds the **Analysis** section of the final report (gas vs. DAG depth and fan-out) and
-motivates the planned Merkle-membership path for large graphs.
+compares the eager recall with the implemented Merkle path. See [the Merkle results](../docs/merkle_results.md) for total transaction costs and ancestry-check overhead.
 
 ## What it measures (per config)
 
@@ -11,7 +11,7 @@ motivates the planned Merkle-membership path for large graphs.
 - **recallGas** — gas for the full `RecallEngine.initiateRecall(...)` (traversal + quarantine
   loop + slash + open dispute).
 - **finalizeGas** — gas for `RecallEngine.finalizeRecall(...)`, which recomputes the affected set,
-  builds the pro-rata payout table on-chain and pays one entry per affected lot.
+  builds the pro-rata lot-holder payout table on-chain and settles escrow.
 
 Configs live in [`configs.json`](configs.json): chains (fan-out 1) and balanced 2/3/4-ary trees
 at increasing depth.
@@ -19,7 +19,9 @@ at increasing depth.
 ## Run locally (serial)
 
 ```bash
-for i in $(seq 0 9); do CONFIG_INDEX=$i npx hardhat run scripts/benchmark.js; done
+for i in 0 1 2 3 4 5 6 7 8 9; do
+  CONFIG_INDEX=$i npx hardhat run scripts/benchmark.js --network hardhat || exit 1
+done
 node scripts/aggregate.js      # -> bench/results/summary.csv + docs/benchmark_results.md
 ```
 

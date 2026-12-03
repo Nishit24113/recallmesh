@@ -1,0 +1,138 @@
+{
+  "network": "amoy",
+  "chainId": 80002,
+  "rpcUrl": "https://polygon-amoy-bor-rpc.publicnode.com",
+  "explorer": "https://amoy.polygonscan.com",
+  "oracleUrl": "http://127.0.0.1:18788",
+  "deployBlock": 54439520,
+  "deployer": "0xF2bCFAd8B855dAe3FF99220A3F703D1167416bfD",
+  "oracle": "0x5B7c8B0304ED05de2003AE4b171E46770a3e553F",
+  "arbiter": "0xF2bCFAd8B855dAe3FF99220A3F703D1167416bfD",
+  "bondPerUnit": "100000000000000",
+  "liabilityPeriod": 2592000,
+  "challengeWindow": 900,
+  "ActorRegistry": "0x3b038c4c892cE006e036bB5723904B25238276be",
+  "LotRegistry": "0xe1Cf8ee1f403F17508aea32b48Db6Aea0b7c4B41",
+  "LiabilityBond": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+  "DisputeModule": "0xBEA14F1117EECb1e7Be8d9500E3AA9B7cfaE8c48",
+  "RecallEngine": "0x76223CA088eCfA433BF74579EE475d8FE194C493",
+  "transactions": [
+    {
+      "action": "deploy",
+      "address": "0x3b038c4c892cE006e036bB5723904B25238276be",
+      "hash": "0x83d89da1ccb64864e8d2babdb6fcd9cd570f5915e570d444390a5178cd020f47",
+      "blockNumber": 54439522,
+      "gasUsed": "663967",
+      "gasPriceWei": "100000000000",
+      "feeWei": "66396700000000000"
+    },
+    {
+      "action": "deploy",
+      "address": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+      "hash": "0xc413c724b99f164b99920d4f98b8be30c94a7c6004306480aebd473fd3502d1e",
+      "blockNumber": 54439525,
+      "gasUsed": "1366401",
+      "gasPriceWei": "100000000000",
+      "feeWei": "136640100000000000"
+    },
+    {
+      "action": "deploy",
+      "address": "0xBEA14F1117EECb1e7Be8d9500E3AA9B7cfaE8c48",
+      "hash": "0x3ca5a266a2ec3633c52bcf4b8cb63203c3c32792b0311588936bfa1c7d6f32c5",
+      "blockNumber": 54439526,
+      "gasUsed": "617852",
+      "gasPriceWei": "100000000000",
+      "feeWei": "61785200000000000"
+    },
+    {
+      "action": "deploy",
+      "address": "0xe1Cf8ee1f403F17508aea32b48Db6Aea0b7c4B41",
+      "hash": "0x3e41af3bd124f9894197b3194fe9ec41f474ec0d57511a919f6d8eb0e965dcfc",
+      "blockNumber": 54439529,
+      "gasUsed": "2562265",
+      "gasPriceWei": "100000000000",
+      "feeWei": "256226500000000000"
+    },
+    {
+      "action": "deploy",
+      "address": "0x76223CA088eCfA433BF74579EE475d8FE194C493",
+      "hash": "0x62ac5aee281dce65e81a652f6a4e103ad7296d8da0ac461c14302b0376f4ee8d",
+      "blockNumber": 54439532,
+      "gasUsed": "2911180",
+      "gasPriceWei": "100000000000",
+      "feeWei": "291118000000000000"
+    },
+    {
+      "action": "setRecallEngine",
+      "address": "0xe1Cf8ee1f403F17508aea32b48Db6Aea0b7c4B41",
+      "hash": "0xb85d7a1488614bb120562d9a2ab0158c2032b8173f1d6e78cc07f4b9e2875c9b",
+      "blockNumber": 54439534,
+      "gasUsed": "52852",
+      "gasPriceWei": "100000000000",
+      "feeWei": "5285200000000000"
+    },
+    {
+      "action": "setBond",
+      "address": "0xe1Cf8ee1f403F17508aea32b48Db6Aea0b7c4B41",
+      "hash": "0xdf9c72e855207cfe1c4ebf1884b67460a99915cbc4353c5c6e5a58b1db1ac098",
+      "blockNumber": 54439536,
+      "gasUsed": "52874",
+      "gasPriceWei": "100000000000",
+      "feeWei": "5287400000000000"
+    },
+    {
+      "action": "setRecallEngine",
+      "address": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+      "hash": "0x59296eaf6f2169da8b3701274d3a6a7b8c867c5fdaae2c431079f1adaeac9737",
+      "blockNumber": 54439538,
+      "gasUsed": "52917",
+      "gasPriceWei": "100000000000",
+      "feeWei": "5291700000000000"
+    },
+    {
+      "action": "setLotRegistry",
+      "address": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+      "hash": "0x24e46377c65813aab8127ee943bcb3098f0e3408b1be904f38a78aeaa55762a1",
+      "blockNumber": 54439540,
+      "gasUsed": "52850",
+      "gasPriceWei": "100000000000",
+      "feeWei": "5285000000000000"
+    },
+    {
+      "action": "setRecallEngine",
+      "address": "0xBEA14F1117EECb1e7Be8d9500E3AA9B7cfaE8c48",
+      "hash": "0x677af85c3cf5cdfd7ae21cbd1525ddc819bf84e0db583ccfedff62201ecc678d",
+      "blockNumber": 54439542,
+      "gasUsed": "52895",
+      "gasPriceWei": "100000000000",
+      "feeWei": "5289500000000000"
+    },
+    {
+      "action": "setBondPerUnit",
+      "address": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+      "hash": "0xde52a4d9b9cddb72187a10ab03ced3dd602b73449e92baae51f511d7d0a40145",
+      "blockNumber": 54439543,
+      "gasUsed": "49982",
+      "gasPriceWei": "100000000000",
+      "feeWei": "4998200000000000"
+    },
+    {
+      "action": "setLiabilityPeriod",
+      "address": "0x1542517b54db496486D3BF1E4570Db729E62Ad72",
+      "hash": "0xd8730c272fc483a9d9680530eabf85070b05f10c08236b21c38a679be51962ee",
+      "blockNumber": 54439545,
+      "gasUsed": "30046",
+      "gasPriceWei": "100000000000",
+      "feeWei": "3004600000000000"
+    },
+    {
+      "action": "setChallengeWindow",
+      "address": "0x76223CA088eCfA433BF74579EE475d8FE194C493",
+      "hash": "0x291685af2f39d74afd243b2381cd65bd7308e590c6b25fb2839b19cd981ecfe5",
+      "blockNumber": 54439546,
+      "gasUsed": "31986",
+      "gasPriceWei": "100000000000",
+      "feeWei": "3198600000000000"
+    }
+  ]
+}

@@ -62,10 +62,9 @@ export default function SetupPanel({ signer, data, tx, say, oracle }) {
         "lot-metadata.json"
       );
       uri = meta.uri;
-      say(`Lot metadata on IPFS: ${meta.cid.slice(0, 16)}…`);
+      say(`Lot metadata stored under CID: ${meta.cid.slice(0, 16)}…`);
     } catch (e) {
-      uri = "ipfs://demo?name=" + encodeURIComponent(lotName);
-      say(`IPFS upload failed (${e.message}); using an inline name instead`, "err");
+      return say(`Metadata upload failed (${e.message}); lot was not created`, "err");
     }
     const label = "Create lot" + (lotName ? ` "${lotName}"` : "");
     const rc = await tx(() => c("LotRegistry").createLot(parents, qty, uri), label);
@@ -84,11 +83,11 @@ export default function SetupPanel({ signer, data, tx, say, oracle }) {
     <div className="panel">
       <h2><span className="step">1</span>Register actor</h2>
       <small>Admin only. Lots can only be created and held by registered actors.</small>
-      <input placeholder="0x… address" value={regAddr} onChange={(e) => setRegAddr(e.target.value)} />
-      <select value={regRole} onChange={(e) => setRegRole(e.target.value)}>
+      <input aria-label="Actor address" placeholder="0x… address" value={regAddr} onChange={(e) => setRegAddr(e.target.value)} />
+      <select aria-label="Actor role" value={regRole} onChange={(e) => setRegRole(e.target.value)}>
         {ROLE.map((r, i) => (i ? <option key={i} value={i}>{r}</option> : null))}
       </select>
-      <input placeholder="name, e.g. GreenField Farm" value={regName} onChange={(e) => setRegName(e.target.value)} />
+      <input aria-label="Actor name" placeholder="name, e.g. GreenField Farm" value={regName} onChange={(e) => setRegName(e.target.value)} />
       <button onClick={doRegister} disabled={!signer}>Register</button>
 
       <h2><span className="step">2</span>Liability bond</h2>
@@ -97,7 +96,7 @@ export default function SetupPanel({ signer, data, tx, say, oracle }) {
         The lock is slashed if that lot is recalled.
       </small>
       <div className="row">
-        <input value={stakeAmt} onChange={(e) => setStakeAmt(e.target.value)} />
+        <input aria-label={`Bond stake amount (${SYMBOL})`} value={stakeAmt} onChange={(e) => setStakeAmt(e.target.value)} />
         <button className="fit" onClick={doStake} disabled={!signer}>Stake</button>
       </div>
       <button className="secondary" onClick={doWithdraw} disabled={!signer || !data.me?.free}>
@@ -105,15 +104,15 @@ export default function SetupPanel({ signer, data, tx, say, oracle }) {
       </button>
 
       <h2><span className="step">3</span>Create lot</h2>
-      <small>Next lot will be <b>L{data.lots.length + 1}</b>. Metadata is published to IPFS; only the CID goes on-chain.</small>
-      <label>Product name</label>
-      <input placeholder="e.g. Raw spinach" value={lotName} onChange={(e) => setLotName(e.target.value)} />
-      <label>Parent lot numbers (empty = raw lot)</label>
-      <input placeholder="e.g. 1 or 1,3" value={lotParents} onChange={(e) => setLotParents(e.target.value)} />
-      <label>Units</label>
+      <small>Next lot will be <b>L{data.lots.length + 1}</b>. Only the metadata CID goes on-chain; inspect data source above for the storage backend.</small>
+      <label htmlFor="lot-name">Product name</label>
+      <input id="lot-name" placeholder="e.g. Raw spinach" value={lotName} onChange={(e) => setLotName(e.target.value)} />
+      <label htmlFor="lot-parents">Parent lot numbers (empty = raw lot)</label>
+      <input id="lot-parents" placeholder="e.g. 1 or 1,3" value={lotParents} onChange={(e) => setLotParents(e.target.value)} />
+      <label htmlFor="lot-amount">Units</label>
       <div className="row">
-        <input value={lotAmount} onChange={(e) => setLotAmount(e.target.value)} />
-        <select className="fit" value={lotUnit} onChange={(e) => setLotUnit(e.target.value)}>
+        <input id="lot-amount" value={lotAmount} onChange={(e) => setLotAmount(e.target.value)} />
+        <select aria-label="Unit of measure" className="fit" value={lotUnit} onChange={(e) => setLotUnit(e.target.value)}>
           {["kg", "bags", "packs", "cases", "pallets"].map((u) => <option key={u}>{u}</option>)}
         </select>
       </div>
@@ -123,10 +122,10 @@ export default function SetupPanel({ signer, data, tx, say, oracle }) {
       <h2><span className="step">4</span>Move custody</h2>
       <small>Ship units downstream. Quarantined lots cannot move.</small>
       <div className="row">
-        <input placeholder="lot #" value={xLot} onChange={(e) => setXLot(e.target.value)} />
-        <input placeholder="units" value={xAmt} onChange={(e) => setXAmt(e.target.value)} />
+        <input aria-label="Custody lot number" placeholder="lot #" value={xLot} onChange={(e) => setXLot(e.target.value)} />
+        <input aria-label="Transfer units" placeholder="units" value={xAmt} onChange={(e) => setXAmt(e.target.value)} />
       </div>
-      <select value={xTo} onChange={(e) => setXTo(e.target.value)}>
+      <select aria-label="Custody recipient" value={xTo} onChange={(e) => setXTo(e.target.value)}>
         <option value="">recipient…</option>
         {actorList.map(([a, n]) => (
           <option key={a} value={a}>{n.name} ({ROLE[n.role]})</option>

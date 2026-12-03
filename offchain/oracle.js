@@ -1,5 +1,5 @@
 /**
- * RecallMesh oracle service — the "accredited lab / regulator" signer.
+ * RecallMesh oracle service — signs synthetic, user-supplied lab inputs; not a real lab integration.
  *
  * Receives lab results (from a lab UI, the dApp, or the simulated feed), publishes each
  * result as a certificate on IPFS, and — for a failing result — signs an EIP-712 recall
@@ -18,14 +18,16 @@
  *   POST /ipfs          { json } | { base64, name?, contentType? }
  *   GET  /ipfs/:cid
  *
- * Env: ORACLE_PRIVATE_KEY (default: Hardhat account #1 locally, PRIVATE_KEY elsewhere),
+ * Env: ORACLE_PRIVATE_KEY (default: Hardhat account #1 locally; required elsewhere),
  * RPC_URL (default: AMOY_RPC_URL on Amoy, else the deployments rpcUrl), DEPLOYMENTS
  * (path to a deployments JSON; default ui/src/deployments.json), ORACLE_PORT, IPFS_CACHE_DIR.
+ * ORACLE_API_TOKEN: bearer token for all POSTs; required except on local chain 31337.
  */
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
 const http = require("http");
+const { createHash, timingSafeEqual } = require("crypto");
 const { ethers } = require("ethers");
 const { StandardMerkleTree } = require("@openzeppelin/merkle-tree");
 const ipfs = require("./ipfs.js");
@@ -53,15 +55,24 @@ const plain = (v) => JSON.parse(JSON.stringify(v, (_, x) => (typeof x === "bigin
 async function createOracle({ wallet, deployments, recallsDir }) {
   const provider = wallet.provider;
   const chainId = (await provider.getNetwork()).chainId;
+  if (deployments.chainId === undefined || BigInt(deployments.chainId) !== chainId) {
+    throw new Error("Deployment chainId does not match RPC chainId");
+  }
+  if (chainId !== 31337n && deployments.deployer?.toLowerCase() === wallet.address.toLowerCase()) {
+    throw new Error("Non-local oracle signer must differ from deployer");
+  }
   const lots = new ethers.Contract(deployments.LotRegistry, artifactAbi("LotRegistry"), wallet);
   const engine = new ethers.Contract(deployments.RecallEngine, artifactAbi("RecallEngine"), wallet);
   const engineAddr = await engine.getAddress();
   const dir = recallsDir || path.join(__dirname, ".recalls", `${chainId}-${engineAddr.toLowerCase()}`);
 
-  const onChainOracle = await engine.oracle();
-  if (onChainOracle.toLowerCase() !== wallet.address.toLowerCase()) {
-    console.warn(`[oracle] WARNING: signer ${wallet.address} is not RecallEngine.oracle (${onChainOracle}); signatures will be rejected`);
+  async function checkSigner() {
+    if ((await provider.getNetwork()).chainId !== chainId) throw new Error("RPC chainId changed");
+    if ((await engine.oracle()).toLowerCase() !== wallet.address.toLowerCase()) {
+      throw new Error("Signer does not match RecallEngine.oracle");
+    }
   }
+  await checkSigner();
 
   function savePlan(plan) {
     fs.mkdirSync(dir, { recursive: true });
@@ -84,16 +95,24 @@ async function createOracle({ wallet, deployments, recallsDir }) {
   }
 
   async function labResult(body = {}) {
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw httpError(400, "expected a JSON object");
     const lotId = Number(body.lotId);
-    if (!Number.isInteger(lotId) || lotId < 1) throw httpError(400, "lotId must be a positive integer");
+    if (!["number", "string"].includes(typeof body.lotId) || !Number.isSafeInteger(lotId) || lotId < 1) {
+      throw httpError(400, "lotId must be a positive safe integer");
+    }
+    if (body.result !== "pass" && body.result !== "fail") throw httpError(400, "result must be pass or fail");
+    if (body.mode !== undefined && body.mode !== "eager" && body.mode !== "merkle") {
+      throw httpError(400, "mode must be eager or merkle");
+    }
     if ((await lots.producerOf(lotId)) === ethers.ZeroAddress) throw httpError(404, `lot ${lotId} does not exist`);
-    const result = body.result === "pass" ? "pass" : "fail";
+    await checkSigner();
+    const result = body.result;
 
     const certificate = {
       type: "RecallMesh/LabCertificate",
       version: 1,
       lotId,
-      lab: String(body.lab || "Accredited Food Safety Lab"),
+      lab: String(body.lab || "Synthetic demo lab"),
       test: String(body.test || "Pathogen screen"),
       result,
       reading: body.reading ?? null,
@@ -174,9 +193,16 @@ async function createOracle({ wallet, deployments, recallsDir }) {
   // everyone's behalf (saves one wallet prompt per lot in the demo).
   async function quarantineAll(recallId) {
     const { quarantine } = await proofs(recallId);
+    const alreadyQuarantined = engine.interface.encodeErrorResult("Error", ["already quarantined"]);
     const done = [];
     for (const q of quarantine) {
-      if ((await lots.statusOf(q.lotId)) !== 0n) continue; // already Quarantined/Recalled
+      // Inherited freeze status does not tell us whether this recall's proof is recorded.
+      try {
+        await engine.quarantineWithProof.staticCall(recallId, q.lotId, q.proof);
+      } catch (e) {
+        if (e.reason === "already quarantined" || e.data === alreadyQuarantined) continue;
+        throw e;
+      }
       await (await engine.quarantineWithProof(recallId, q.lotId, q.proof)).wait();
       done.push(q.lotId);
     }
@@ -226,19 +252,46 @@ function readBody(req, limit = 5 * 1024 * 1024) {
   });
 }
 
-function createServer(oracle, deployments) {
+function createServer(oracle, deployments, {
+  allowedOrigin = process.env.ORACLE_ALLOWED_ORIGIN, apiToken = process.env.ORACLE_API_TOKEN,
+} = {}) {
+  if (apiToken !== undefined && (typeof apiToken !== "string" || !/^[\x21-\x7e]+$/.test(apiToken))) {
+    throw new Error("ORACLE_API_TOKEN must be a nonempty token without whitespace");
+  }
+  if (!apiToken && BigInt(oracle.chainId) !== 31337n) {
+    throw new Error("ORACLE_API_TOKEN is required on non-local chains");
+  }
+  const authenticationRequired = Boolean(apiToken);
+  const digest = (value) => createHash("sha256").update(value).digest();
+  const expectedToken = apiToken ? digest(apiToken) : null;
+  const allowedOrigins = new Set(["http://localhost:5173", "http://127.0.0.1:5173", allowedOrigin].filter(Boolean));
   const send = (res, status, body, type = "application/json") => {
     res.writeHead(status, {
       "Content-Type": type,
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Headers": "Content-Type",
+      Vary: "Origin",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
     });
     res.end(Buffer.isBuffer(body) || typeof body === "string" ? body : JSON.stringify(body));
   };
 
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     try {
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(req.headers.host || "")) {
+        throw httpError(403, "untrusted Host");
+      }
+      const origin = req.headers.origin;
+      if (origin !== undefined && !allowedOrigins.has(origin)) throw httpError(403, "untrusted Origin");
+      if (origin !== undefined) res.setHeader("Access-Control-Allow-Origin", origin);
+      if (req.method === "POST" && authenticationRequired) {
+        const bearer = /^Bearer ([\x21-\x7e]+)$/i.exec(req.headers.authorization || "");
+        if (!timingSafeEqual(digest(bearer?.[1] || ""), expectedToken) || !bearer) {
+          throw httpError(401, "Unauthorized");
+        }
+      }
+      if (req.method === "POST" && req.headers["content-type"]?.split(";")[0].trim().toLowerCase() !== "application/json") {
+        throw httpError(415, "Content-Type must be application/json");
+      }
       const url = new URL(req.url, "http://localhost");
       const p = url.pathname;
       if (req.method === "OPTIONS") return send(res, 204, "", "text/plain");
@@ -246,6 +299,8 @@ function createServer(oracle, deployments) {
       if (req.method === "GET" && p === "/health") {
         return send(res, 200, {
           ok: true,
+          authenticationRequired,
+          ...(typeof ipfs.storageMode === "function" ? { storageMode: ipfs.storageMode() } : {}),
           oracle: oracle.wallet.address,
           chainId: oracle.chainId.toString(),
           recallEngine: deployments.RecallEngine,
@@ -286,6 +341,17 @@ function createServer(oracle, deployments) {
       send(res, e.status || 500, { error: e.shortMessage || e.reason || e.message });
     }
   });
+  const listen = server.listen.bind(server);
+  server.listen = (port, host, callback) => {
+    if (typeof host === "function") { callback = host; host = undefined; }
+    const options = typeof port === "object" ? { ...port } : { port, host };
+    options.host ??= "127.0.0.1";
+    if (!["127.0.0.1", "::1", "localhost"].includes(options.host) || options.path || options.fd !== undefined) {
+      throw new Error("Oracle must bind to loopback TCP only");
+    }
+    return listen(options, callback);
+  };
+  return server;
 }
 
 async function main() {
@@ -298,12 +364,16 @@ async function main() {
     process.env.RPC_URL || (Number(deployments.chainId) === 80002 && process.env.AMOY_RPC_URL) || deployments.rpcUrl;
   const provider = new ethers.JsonRpcProvider(rpcUrl, undefined, { cacheTimeout: -1 });
   const chainId = (await provider.getNetwork()).chainId;
+  if (deployments.chainId === undefined || BigInt(deployments.chainId) !== chainId) {
+    throw new Error("Deployment chainId does not match RPC chainId");
+  }
+  if (chainId !== 31337n && !process.env.ORACLE_API_TOKEN) {
+    throw new Error("ORACLE_API_TOKEN is required on non-local chains");
+  }
 
-  // Local: Hardhat account #1 (what deploy.js makes the oracle). Elsewhere: the deployer
-  // key, which deploy.js makes the oracle unless ORACLE_PRIVATE_KEY/ORACLE_ADDRESS was set.
-  const key =
-    process.env.ORACLE_PRIVATE_KEY || (chainId === 31337n ? HARDHAT_ACCOUNT_1 : process.env.PRIVATE_KEY);
-  if (!key) throw new Error("Set PRIVATE_KEY (or ORACLE_PRIVATE_KEY) for non-local networks");
+  // Local demo uses account #1; non-local signing requires an explicit oracle key.
+  const key = process.env.ORACLE_PRIVATE_KEY || (chainId === 31337n ? HARDHAT_ACCOUNT_1 : undefined);
+  if (!key) throw new Error("Set ORACLE_PRIVATE_KEY for non-local networks");
   const wallet = new ethers.Wallet(key, provider);
   const oracle = await createOracle({ wallet, deployments });
   const port = Number(process.env.ORACLE_PORT || 8787);

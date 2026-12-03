@@ -1,0 +1,212 @@
+{
+  "chainId": 80002,
+  "recallEngine": "0x76223CA088eCfA433BF74579EE475d8FE194C493",
+  "independentlyVerified": false,
+  "complete": true,
+  "resolution": "Arbiter resolves challenged disputes within the window; no time travel or waiting for auto-uphold",
+  "transactions": [
+    {
+      "action": "root 1: initiate recall",
+      "hash": "0x18b61563ff6316d22193360b0a6e86d21175ba2a79f0304338af6954af90b828",
+      "status": 1,
+      "estimatedGas": "687923",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442737,
+      "gasUsed": "679353",
+      "gasPriceWei": "100000000000",
+      "feeWei": "67935300000000000",
+      "events": [
+        "LotStatusChanged",
+        "BondSlashed",
+        "DisputeOpened",
+        "RecallInitiated",
+        "LotStatusChanged",
+        "LotStatusChanged",
+        "LotStatusChanged",
+        "LotStatusChanged",
+        "LotsQuarantined"
+      ]
+    },
+    {
+      "action": "root 1: farm challenge",
+      "hash": "0xda58a36a7a30a767a91afb972c5cadc7dab9432c9af1c67667174a0b2b4e2eaf",
+      "status": 1,
+      "estimatedGas": "63491",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442743,
+      "gasUsed": "62659",
+      "gasPriceWei": "100000000000",
+      "feeWei": "6265900000000000",
+      "events": [
+        "ChallengeSubmitted"
+      ]
+    },
+    {
+      "action": "root 1: arbiter uphold",
+      "hash": "0xd7ebb1bfb3f02fbcee2290e2802b3c47903488e2905c7af288040a2e6aaede91",
+      "status": 1,
+      "estimatedGas": "42447",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442748,
+      "gasUsed": "42073",
+      "gasPriceWei": "100000000000",
+      "feeWei": "4207300000000000",
+      "events": [
+        "DisputeResolved"
+      ]
+    },
+    {
+      "action": "root 1: finalize",
+      "hash": "0xa5841e07384651e0ce7c9483510be1ad8ae65f77ef5fee86f85c0f34bcc59173",
+      "status": 1,
+      "estimatedGas": "413553",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442754,
+      "gasUsed": "406155",
+      "gasPriceWei": "100000000000",
+      "feeWei": "40615500000000000",
+      "events": [
+        "ClaimPaid",
+        "ClaimPaid",
+        "ClaimPaid",
+        "ClaimPaid",
+        "ClaimPaid",
+        "ClaimPaid",
+        "PayoutDistributed",
+        "RecallFinalized"
+      ]
+    },
+    {
+      "action": "root 7: initiate recall",
+      "hash": "0x50bd6b49799a446b66572c61be29420548940b3d1f55237fd41a6ee8d607910f",
+      "status": 1,
+      "estimatedGas": "558258",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442761,
+      "gasUsed": "550709",
+      "gasPriceWei": "100000000000",
+      "feeWei": "55070900000000000",
+      "events": [
+        "LotStatusChanged",
+        "BondSlashed",
+        "DisputeOpened",
+        "RecallInitiated",
+        "LotStatusChanged",
+        "LotsQuarantined"
+      ]
+    },
+    {
+      "action": "root 7: farm challenge",
+      "hash": "0x79183e0315cf9923209d6e78a2a999dd5b4452a688fb97eb9cd83cadbc5b55e2",
+      "status": 1,
+      "estimatedGas": "63491",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442767,
+      "gasUsed": "62659",
+      "gasPriceWei": "100000000000",
+      "feeWei": "6265900000000000",
+      "events": [
+        "ChallengeSubmitted"
+      ]
+    },
+    {
+      "action": "root 7: arbiter overturn",
+      "hash": "0x8ac1f163245c07118b4945f55c954b2efd6778d8b465ceea547f802fdf41e665",
+      "status": 1,
+      "estimatedGas": "42435",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442772,
+      "gasUsed": "42061",
+      "gasPriceWei": "100000000000",
+      "feeWei": "4206100000000000",
+      "events": [
+        "DisputeResolved"
+      ]
+    },
+    {
+      "action": "root 7: finalize",
+      "hash": "0x2acbe54b620e4c9be4ae2771bcecc19ddbf02b60c579e48983b1cf899c5fb413",
+      "status": 1,
+      "estimatedGas": "84029",
+      "maxFeePerGasWei": "100000000000",
+      "blockNumber": 54442777,
+      "gasUsed": "79269",
+      "gasPriceWei": "100000000000",
+      "feeWei": "7926900000000000",
+      "events": [
+        "BondRefunded",
+        "RecallFinalized"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "rootLotId": 1,
+      "check": "tampered CID",
+      "rejected": true,
+      "reason": "bad oracle sig",
+      "method": "eth_call",
+      "gasSpent": "0"
+    },
+    {
+      "rootLotId": 1,
+      "check": "frozen transfer",
+      "rejected": true,
+      "reason": "lot frozen",
+      "method": "eth_call",
+      "gasSpent": "0"
+    },
+    {
+      "rootLotId": 1,
+      "check": "frozen parent",
+      "rejected": true,
+      "reason": "parent frozen",
+      "method": "eth_call",
+      "gasSpent": "0"
+    },
+    {
+      "rootLotId": 7,
+      "check": "tampered CID",
+      "rejected": true,
+      "reason": "bad oracle sig",
+      "method": "eth_call",
+      "gasSpent": "0"
+    },
+    {
+      "rootLotId": 7,
+      "check": "frozen transfer",
+      "rejected": true,
+      "reason": "lot frozen",
+      "method": "eth_call",
+      "gasSpent": "0"
+    },
+    {
+      "rootLotId": 7,
+      "check": "frozen parent",
+      "rejected": true,
+      "reason": "parent frozen",
+      "method": "eth_call",
+      "gasSpent": "0"
+    }
+  ],
+  "cases": [
+    {
+      "rootLotId": 1,
+      "certificateCID": "bafkreigfmrvxkxym5ewuovlnu7fwwgvqiulrlrfbd4ysbe6vxhj4sklakm",
+      "independentlyVerified": false,
+      "recallId": "1",
+      "evidenceCID": "bafkreibbpxveeziq357k4xtih3syplip2c62sbslqhwohw52erc5eirrka",
+      "outcome": "upheld; downstream payout confirmed",
+      "slashedWei": "10000000000000000"
+    },
+    {
+      "rootLotId": 7,
+      "certificateCID": "bafkreidjztp4ijspfvcfjx7pntixpzkrzbgaubi3cyg3gj7vyca7up7y7m",
+      "independentlyVerified": false,
+      "recallId": "2",
+      "evidenceCID": "bafkreicxcfv4ki2ymcmlklpj2cvnllpcnq5wtdmb7rck3jtyexojxlfbt4",
+      "outcome": "overturned; free-bond refund confirmed",
+      "slashedWei": "3000000000000000"
+    }
+  ]
+}
