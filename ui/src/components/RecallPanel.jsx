@@ -31,6 +31,7 @@ export default function RecallPanel({ signer, data, tx, say, oracle, animate, re
     const t = TESTS[testIdx];
     setWorking(true);
     busy.current = true;
+    let confirmed = null;
     try {
       say(`Demo lab input "${t.test}" = ${result.toUpperCase()} for L${lot.id}`);
       const r = await oracle.labResult({
@@ -42,6 +43,7 @@ export default function RecallPanel({ signer, data, tx, say, oracle, animate, re
         mode,
         submit: !signer, // no wallet: let the oracle submit its own signed recall
       });
+      if (r.recall && r.recallId) confirmed = { id: r.recallId, hash: r.txHash };
       setLast(r);
       say(`Certificate stored under CID: ${r.certificate.cid.slice(0, 18)}…`, "ok");
       if (!r.recall) return say("Result passed — no recall", "ok");
@@ -59,10 +61,11 @@ export default function RecallPanel({ signer, data, tx, say, oracle, animate, re
           `Submit oracle-signed ${r.mode} recall of L${lot.id}`
         );
         if (!rc) return;
+        confirmed = { hash: rc.hash };
         for (const lg of rc.logs) {
           try {
             const parsed = engine.interface.parseLog(lg);
-            if (parsed?.name === "RecallInitiated") recallId = Number(parsed.args.recallId);
+            if (parsed?.name === "RecallInitiated") confirmed.id = recallId = Number(parsed.args.recallId);
           } catch {}
         }
       }
@@ -81,7 +84,17 @@ export default function RecallPanel({ signer, data, tx, say, oracle, animate, re
       say(`Recall #${recallId}: ${affected.length} downstream lot(s) quarantined; fault attributed to ${nameOf(lot.producer)}`, "ok");
       await animate(lot.id, affected);
     } catch (e) {
-      say("Recall ✗ " + (e.shortMessage || e.reason || e.message), "err");
+      const message = e.shortMessage || e.reason || e.message;
+      if (confirmed) {
+        say(`Recall${confirmed.id ? ` #${confirmed.id}` : ""} confirmed${confirmed.hash ? ` (tx ${confirmed.hash})` : ""}; follow-up/proof relay failed: ${message}. Do not resubmit recall initiation.`, "err");
+        try {
+          await refresh();
+        } catch (refreshError) {
+          say("Refresh ✗ " + (refreshError.shortMessage || refreshError.message), "err");
+        }
+      } else {
+        say("Recall ✗ " + message, "err");
+      }
     } finally {
       busy.current = false;
       setWorking(false);

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="600" viewBox="0 0 1040 600" role="img" aria-labelledby="title desc">
+  <title id="title">RecallMesh architecture and recall authorization path</title>
+  <desc id="desc">The dApp sends synthetic lab inputs to an authenticated oracle. The oracle stores bytes in Kubo and returns a CID-bound signature for RecallEngine. Five on-chain contracts handle roles, lot lineage, freezes, collateral, disputes and settlement. Public IPFS retrieval is not yet verified.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#91a4bc"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+      .box { fill: #192334; stroke: #45566d; stroke-width: 1.5; }
+      .heading { fill: #ecf1f8; font-size: 18px; font-weight: 650; }
+      .body { fill: #b8c5d6; font-size: 14px; }
+      .label { fill: #b8c5d6; font-size: 12px; }
+      .edge { fill: none; stroke: #91a4bc; stroke-width: 1.7; marker-end: url(#arrow); }
+      .both { marker-start: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="1040" height="600" rx="18" fill="#0e1521"/>
+  <text x="40" y="34" class="label" letter-spacing="1.5">OFF-CHAIN · SYNTHETIC / PARTICIPANT-SUPPLIED INPUTS</text>
+
+  <rect class="box" x="40" y="58" width="250" height="115" rx="10"/>
+  <text x="60" y="88" class="heading">dApp / operator</text>
+  <text x="60" y="115" class="body">Wallet actions and contract reads</text>
+  <text x="60" y="140" class="body">Lab inputs and dispute evidence</text>
+
+  <rect class="box" x="350" y="58" width="300" height="115" rx="10"/>
+  <text x="370" y="88" class="heading">Separate oracle service</text>
+  <text x="370" y="115" class="body">Bearer-authenticated submissions</text>
+  <text x="370" y="140" class="body">EIP-712 signature bound to a CID</text>
+
+  <rect class="box" x="710" y="58" width="290" height="115" rx="10"/>
+  <text x="730" y="88" class="heading">Kubo / content storage</text>
+  <text x="730" y="115" class="body">Metadata, certificates and evidence</text>
+  <text x="730" y="140" class="label">Pins checked; public retrieval unverified</text>
+
+  <path class="edge" d="M290 112H350"/>
+  <text x="303" y="99" class="label">inputs</text>
+  <path class="edge both" d="M650 112H710"/>
+  <text x="654" y="99" class="label">CID/bytes</text>
+
+  <rect x="40" y="225" width="960" height="330" rx="12" fill="#111c2c" stroke="#45566d" stroke-dasharray="6 5"/>
+  <text x="60" y="253" class="label" letter-spacing="1.3">ON-CHAIN · FIVE CONTRACTS</text>
+  <text x="980" y="253" class="label" text-anchor="end">Amoy 80002 / local Hardhat 31337</text>
+
+  <rect class="box" x="70" y="292" width="235" height="105" rx="10"/>
+  <text x="90" y="323" class="heading">LotRegistry</text>
+  <text x="90" y="350" class="body">ERC-1155 lots + parent DAG</text>
+  <text x="90" y="375" class="body">Custody and inherited freezes</text>
+
+  <rect x="370" y="292" width="280" height="105" rx="10" fill="#172a45" stroke="#6496e5" stroke-width="2"/>
+  <text x="390" y="323" class="heading">RecallEngine</text>
+  <text x="390" y="350" class="body">Verify signature; derive producer</text>
+  <text x="390" y="375" class="body">Coordinate freeze and settlement</text>
+
+  <rect class="box" x="715" y="312" width="255" height="105" rx="10"/>
+  <text x="735" y="343" class="heading">DisputeModule</text>
+  <text x="735" y="370" class="body">Challenge window; arbiter ruling</text>
+  <text x="735" y="395" class="body">Upheld or overturned liability</text>
+
+  <rect class="box" x="70" y="450" width="235" height="82" rx="10"/>
+  <text x="90" y="482" class="heading">ActorRegistry</text>
+  <text x="90" y="508" class="body">Participants and roles</text>
+
+  <rect class="box" x="370" y="450" width="280" height="82" rx="10"/>
+  <text x="390" y="482" class="heading">LiabilityBond</text>
+  <text x="390" y="508" class="body">Locks, escrow, payouts and refunds</text>
+
+  <path class="edge" d="M500 173V292"/>
+  <text x="515" y="204" class="label">CID + signature; caller submits</text>
+  <path class="edge" d="M370 344H305"/>
+  <text x="320" y="331" class="label">freeze</text>
+  <path class="edge both" d="M650 365H715"/>
+  <text x="655" y="350" class="label">open/read</text>
+  <path class="edge" d="M510 397V450"/>
+  <text x="524" y="430" class="label">slash / settle</text>
+  <path class="edge" d="M187 450V397"/>
+  <text x="200" y="430" class="label">active roles</text>
+  <path class="edge" d="M305 491H370"/>
+  <text x="321" y="480" class="label">roles</text>
+
+  <text x="40" y="581" class="label">Logical recall path, not an exhaustive call graph. Setup/custody wallet calls are omitted. A signature does not prove physical truth.</text>
+</svg>

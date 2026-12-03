@@ -4,7 +4,7 @@ Use Node.js 22 LTS. All commands below run from the repository root. Local and A
 
 ## Local development
 
-Follow the [README quickstart](../README.md#run-locally). The chain, oracle and Vite server run in separate terminals. Deployment writes `deployments/localhost.json` and `ui/src/deployments.json`; seeding submits real transactions with synthetic data.
+For PR review, start with the [reviewer guide](REVIEWING.md); no operator keys or faucet funds are needed. For your own local stack, follow the [README getting-started section](../README.md#getting-started). The chain, oracle and Vite server run in separate terminals. Deployment writes `deployments/localhost.json` and `ui/src/deployments.json`; seeding submits real transactions with synthetic data.
 
 Default ports are RPC **8545**, oracle **8787**, UI **5173**. If the oracle port is occupied, set both ends consistently:
 
@@ -40,19 +40,35 @@ Writes use CIDv1 raw SHA-256 blocks, require matching returned CIDs and confirme
 **A pin is not proof of independent availability.** Verify a certificate through another gateway, without the oracle or its local cache:
 
 ```bash
-npm run verify:ipfs -- <CERTIFICATE_CID> https://trustless-gateway.link/ipfs/
+npm run verify:ipfs -- bafkreigfmrvxkxym5ewuovlnu7fwwgvqiulrlrfbd4ysbe6vxhj4sklakm https://trustless-gateway.link/ipfs/
 ```
 
 The command requires a successful response and matching raw-byte hash. It fails on HTML, a wrong CID, oversized responses, timeouts and redirects. Public gateways may be unavailable, rate-limited or service-worker-only; use a direct-byte gateway you can access. Record the successful URL, CID, payload length and verification output. Do not report public retrieval as successful merely because your own gateway works. Your Docker node must remain available, or the content must also be pinned elsewhere.
 
 ## Amoy: preparation and sending phases
 
+**Operator workflow, not a review prerequisite.** The repository includes a historical public deployment and completed evaluation. A newly generated `.env.amoy` does not control those contracts. Do not ask for someone else's private keys or rerun their settled roots.
+
+For a genuinely new deployment, work in your own fresh checkout and preserve the recorded public evidence before its paths are reused. For example, inspect these exact files, then archive them without including private actor files:
+
+```bash
+backup="../recallmesh-reference-$(date +%Y%m%d-%H%M%S)"
+mkdir "$backup" && \
+  mv deployments/amoy.json deployments/amoy-evaluation.json \
+     deployments/amoy-verification.json deployments/amoy-cancellation.json \
+     deployments/amoy-seed-recovery.json "$backup/"
+```
+
+This changes only your checkout, not the existing blockchain. Do not run it in the owner's live working tree. The private `.env.amoy` and `*-actors.json` are not reference artifacts and must never be copied into report material. Keep archived reference evidence separate from newly generated receipts; an old verification JSON does not verify a new deployment.
+
 1. Run `npm run setup:amoy`. It creates separate deployer/arbiter and oracle wallets plus an API token in `.env.amoy`, with owner-only permissions. It refuses to overwrite existing credentials.
 2. Fund **both printed addresses** with faucet POL. [Polygon's faucet documentation](https://docs.polygon.technology/tools/gas/matic-faucet/) lists options. These wallets are for testnet only.
 3. Configure `IPFS_API_URL` in `.env.amoy`; optionally configure the API authorization and gateway. The generated public RPC is `https://polygon-amoy-bor-rpc.publicnode.com`; a private Amoy RPC may be substituted locally. Existing `.env.amoy` files are never overwritten by setup. To use this endpoint without editing an existing credentials file, prefix an Amoy command with `AMOY_RPC_URL=https://polygon-amoy-bor-rpc.publicnode.com`.
 4. Run `npm run preflight:amoy`. It reads the actual chain ID, wallet balances and fees without sending transactions. A missing `deployments/amoy.json` is expected before deployment. Resolve key, wrong-chain and funding blockers first. Full evaluation readiness also needs deployed contracts, seed state and a running oracle.
 
-The default seed allocates **0.1875 POL** to stakeholder collateral and gas funding. This **excludes** deployment, seed-transaction and evaluation gas; a nonzero wallet balance is not a sufficient budget check.
+The default seed allocates **0.1875 POL**: 0.0675 collateral plus `SEED_GAS_FUND=0.03` per actor. This is an allocation, **not a sufficient gas budget**. Public gas exceeded the local rehearsal: even a larger initial allocation required a processing-wallet top-up in the recorded run. Choose actor gas reserves from current fees and estimated operations, not this default. Deployment, operator gas and evaluation costs are additional.
+
+Seeding may stop after creating some or all lots. The script skips when any lots exist; that does **not** prove the full eight-lot fixture or both custody transfers completed. Inspect registrations, stakes, balances, holder distribution, nonces and mined receipts before any retry. Do not blindly repeat funding or staking. The recorded [transfer-only recovery](../deployments/amoy-seed-recovery.json) preserved existing lots rather than recreating them.
 
 Each sending phase requires explicit opt-in. Review the preview, addresses and available funds before running it. Hardhat's automatic fee calculation can differ from the RPC fee suggestions printed during a preview. `AMOY_GAS_PRICE_GWEI` optionally sets a positive fixed legacy gas price for Hardhat's Amoy signer; it is the price paid per gas, not an EIP-1559 fee ceiling. Choose it using current network conditions and budget, not a stale example. A low price can remain pending. Before a retry, check the original receipt and nonce; stopping a script does not cancel its submitted transaction.
 
@@ -79,11 +95,15 @@ npm run evaluate:amoy
 AMOY_SEND_TRANSACTIONS=1 npm run evaluate:amoy
 ```
 
-The evaluator requires a fresh eight-lot seed and the existing stakeholder keys. It checks tampered-certificate rejection with `eth_call`, submits valid synthetic recalls, verifies transfer/production freezes, and exercises both challenged outcomes: uphold with payout, and overturn with refund. The arbiter resolves during the window; the script does **not** simulate time passing on Amoy.
+The evaluator requires a fresh eight-lot seed and the existing stakeholder keys for **your own deployment**. The committed reference run is already settled and is not fresh. It checks tampered-certificate rejection with `eth_call`, submits valid synthetic recalls, verifies transfer/production freezes, and exercises both challenged outcomes: uphold with payout, and overturn with refund. The arbiter resolves during the window; the script does **not** simulate time passing on Amoy.
 
 `deployments/amoy-evaluation.json` records receipts, gas, fees, certificate/evidence CIDs, checks and completion state. It saves partial progress after every send. If a receipt times out or a later step fails, inspect saved hashes before retrying: never assume nothing happened. An existing evaluation file is preserved rather than overwritten.
 
 For the report, link contract addresses and successful transactions under `https://amoy.polygonscan.com`, independently verify each certificate/evidence CID, and capture only the project pages. An evaluator's `complete` field confirms its operational checks, **not** independent gateway availability. See [evaluation status](evaluation.md) and [benchmark results](benchmark_results.md).
+
+## Submission versus proof relaying
+
+`POST /lab-results` with `submit: true` returns the confirmed initiation hash and recall ID. Merkle proof recording is a separate `POST /recalls/:id/quarantine-all`; claims use `/recalls/:id/claim-all`. A failed optional relay does not undo an already committed recall. Keep its hash/ID, inspect state and retry only the failed follow-up, not initiation. The UI reports confirmed initiation separately from follow-up failures. Inherited freeze checks apply before explicit Merkle proof writes.
 
 ## Trust and credentials
 
