@@ -12,7 +12,7 @@ npm --prefix ui run dev -- --host 127.0.0.1 --port 5173 --strictPort
 npm --prefix ui run build
 ```
 
-The UI needs a deployed chain and lots to display. A running oracle/cache is needed for submissions and metadata resolution; read-only contract state can load without it. Follow the [local quickstart](../README.md#getting-started) or [Amoy deployment guide](../docs/deployment.md).
+The UI needs a deployed chain and lots to display. A running oracle/cache is needed for submissions and metadata resolution; read-only contract state can load without it. Follow the [local quickstart](../README.md#quick-start) or [Amoy deployment guide](../docs/deployment.md).
 
 `scripts/deploy.js` writes `src/deployments.json`. It contains public addresses, RPC/explorer URLs and deployment evidence—not private keys. Redeploying or changing this file switches the UI's chain; reconnect the wallet to the same network.
 
